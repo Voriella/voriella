@@ -67,7 +67,7 @@ The name joins *void* and *Oriella*: light born out of emptiness.
 - **Build its own screens.** Trackers, small tools, simple games. They are saved in the app and open without asking the AI again.
 - **Remember.** Its memory is a pair of plain text files that you can read and edit.
 - **Listen offline.** Speech is turned into text on the phone. Set it as your default assistant and it can answer to "Hei Voriella".
-- **Greet the charger.** As your default assistant, it shows up for a few seconds with the battery level when you plug in an unlocked phone. You can turn this off, or have it on the lock screen too.
+- **Greet the charger.** As your default assistant, it shows up for a few seconds with the battery level when you plug in an unlocked phone. You can turn this off, or have it on the lock screen too. Describe another animation and it designs that one for you.
 - **Work on a schedule.** It can wake itself up to six times a day to do something you asked for. Some phones delay this until you open the app.
 - **Speak your language.** The app comes in English and Indonesian. Ask for another language and it translates the app itself.
 
