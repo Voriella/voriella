@@ -21,7 +21,7 @@ import java.util.Map;
 
 /** Ingatannya, ruang kerjanya, kebiasaannya, dan layanan yang dipakainya untuk berpikir. */
 public final class TentangActivity extends Dasar {
-    private static final String BRAIN = "otak";
+    private static final String BRAIN = "otak", HOME = "https://github.com/Voriella/voriella";
     private LinearLayout box;
     private LinearLayout body;
     private Boolean programs;  // null: belum diketahui
@@ -186,11 +186,26 @@ public final class TentangActivity extends Dasar {
             if (watched) later(() -> self.watched(false), null, this::draw);
             else sheet(Kata.t("Izinkan pantauan dari komputer?")).text(Kata.t("Komputer yang sudah kamu izinkan untuk debugging HP ini bisa masuk ke ruang kerjanya: membaca ingatan dan percakapan, dan menjalankan perintah di sana. Aplikasi lain di HP tidak bisa, dan kunci API tidak ada di sana.")).quiet(Kata.t("Jangan"), null).main(Kata.t("Izinkan"), () -> later(() -> self.watched(true), null, this::draw)).show();
         }), R.drawable.asisten_komputer, look.blue));
+
+        group(Kata.t("Tentang aplikasi"));
+        put(look.row(R.drawable.asisten_kotak, look.accent, Kata.t("Versi"), version(), next(), v -> browse(HOME + "/releases")));
+        put(look.row(R.drawable.asisten_web, look.blue, Kata.t("Kode sumber"), HOME.substring(8), next(), v -> browse(HOME)));
+        put(look.row(R.drawable.asisten_dukung, look.rose, Kata.f("Dukung {0}", AsistenAgen.NAME), Kata.t("Lewat GitHub Sponsors"), next(), v -> browse("https://github.com/sponsors/Voriella")));
+        put(look.row(R.drawable.layar_daftar, look.gold, Kata.t("Lisensi"), Kata.t("GPL v3, dan karya pihak lain"), next(), v -> startActivity(new Intent(this, LisensiActivity.class))));
+
         group(null);
         ((LinearLayout.LayoutParams) box.getLayoutParams()).topMargin = look.dp(22);
         LinearLayout forget = look.row(Kata.t("Hapus ingatan dan ruang kerja"), null, null, v -> forget());
         ((TextView) ((LinearLayout) forget.getChildAt(0)).getChildAt(0)).setTextColor(look.danger);
         put(forget);
+    }
+
+    private String version() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return "";
+        }
     }
 
     private void tongue() {

@@ -146,8 +146,7 @@ Voriella is free and built by one person. If it is useful to you, you can [spons
 
 ## License
 
-Voriella is licensed under the [GNU GPL v3](LICENSE), except `HomeLook.java`, which is under the [GNU AGPL v3](lisensi/AGPL-3.0.txt) because its layout and colors follow
-[dsh-Go](https://github.com/ccch1mneyyy/dsh-Go).
+Voriella is licensed under the [GNU GPL v3](LICENSE). The look of the app was inspired by [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go); the code is its own.
 
 It includes or downloads work by others. Their license texts are in [`lisensi`](lisensi):
 

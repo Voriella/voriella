@@ -486,6 +486,17 @@
   "{0} sedang bekerja. Hentikan": "{0} is working. Stop",
   "{0} tersimpan": "{0} saved",
   "{0} tetap mengerjakannya.": "{0} keeps working on it.",
-  "“{0}” akan hilang. Yang sudah dicatat {1} di ingatannya tetap ada.": "“{0}” will be gone. What {1} already noted in its memory stays."
+  "“{0}” akan hilang. Yang sudah dicatat {1} di ingatannya tetap ada.": "“{0}” will be gone. What {1} already noted in its memory stays.",
+  "Tentang aplikasi": "About the app",
+  "Versi": "Version",
+  "Kode sumber": "Source code",
+  "Dukung {0}": "Support {0}",
+  "Lewat GitHub Sponsors": "Through GitHub Sponsors",
+  "Lisensi": "Licenses",
+  "GPL v3, dan karya pihak lain": "GPL v3, and work by others",
+  "Aplikasi ini": "This app",
+  "Karya pihak lain di dalamnya": "Work by others in it",
+  "Ubuntu dan mesin agen Pi (MIT) diunduh saat ruang kerja disiapkan, dengan lisensinya masing-masing.": "Ubuntu and the Pi agent engine (MIT) are downloaded when the workspace is set up, each under its own license.",
+  "Teksnya tidak bisa dibaca.": "The text could not be read."
  }
 }

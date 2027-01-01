@@ -15,8 +15,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * Warna, huruf, dan ukuran: abu-ungu yang tenang, selalu gelap. Susunan permukaan, jarak, dan cara menurunkan warnanya
- * mengikuti dsh-Go (github.com/ccch1mneyyy/dsh-Go, f23b35d), sehingga berkas ini AGPL-3.0; kodenya ditulis sendiri.
+ * Warna, huruf, dan ukuran: abu-ungu yang tenang, selalu gelap. Gayanya terinspirasi dsh-Go (github.com/ccch1mneyyy/dsh-Go);
+ * kode dan warnanya sendiri.
  */
 final class HomeLook {
     private static Typeface plain, strong;
@@ -24,8 +24,8 @@ final class HomeLook {
     final Context c;
     /** top, wall: latar atas dan bawah. card: kelompok. glass: yang melayang. accent: tindakan utama dan yang aktif. light: hanya untuk yang sedang menyala. */
     final int empty = 0xFF0B0712, top = 0xFF231F31, wall = 0xFF191727, card = 0x0FFFFFFF, high = 0x1FFFFFFF, line = 0x1AFFFFFF, glass = 0xF02F2A3E, sheet = 0xFF292537,
-            bubble = 0xFF3A314D, text = 0xFFEAE8EF, text2 = 0xFFA8A3B4, accent = 0xFFC6AAFA, onAccent = 0xFF211731, light = 0xFFFFD79A, danger = 0xFFE69089,
-            blue = 0xFF8CB9D7, green = 0xFF8DBEB7, gold = 0xFFE5C07B, rose = 0xFFE6A9BD;
+            bubble = 0xFF3A314D, text = 0xFFEAE8EF, text2 = 0xFFA8A3B4, accent = 0xFFC6AAFA, onAccent = 0xFF211731, light = 0xFFFFD79A, danger = 0xFFF08A93,
+            blue = 0xFF86B4F0, green = 0xFF7FCBA8, gold = 0xFFE5C07B, rose = 0xFFE6A9BD;
     private final float density;
 
     HomeLook(Context c) {

@@ -15,7 +15,7 @@ penandatangan, yang tidak ada di repo ini.
 
 ## Lisensi
 
-Kode Voriella tulisan sendiri, dan lisensinya [GNU GPL v3](LICENSE), kecuali `HomeLook.java` yang memakai [GNU AGPL v3](lisensi/AGPL-3.0.txt) karena susunan dan warnanya mengikuti [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go). Yang dikemas atau diunduh dari pihak lain, dengan teks lisensi di [`lisensi`](lisensi):
+Kode Voriella tulisan sendiri, dan lisensinya [GNU GPL v3](LICENSE). Gaya tampilannya terinspirasi [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go). Yang dikemas atau diunduh dari pihak lain, dengan teks lisensi di [`lisensi`](lisensi):
 
 | Bagian | Lisensi |
 |---|---|
