@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tekan lama ikonnya: pulang ke yang asli, juga bila hasil evolusinya rusak. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="asli" android:enabled="true" android:icon="@drawable/ikon" android:shortcutShortLabel="@string/pintasan_asli">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="id.voriella.voriella" android:targetClass="id.voriella.voriella.GantiActivity">
+            <extra android:name="pulang" android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>

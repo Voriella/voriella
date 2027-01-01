@@ -11,7 +11,8 @@ uji/uji.sh > bangun/uji.log 2>&1 & uji=$!  # bersamaan dengan pembangunannya; AP
 bt=$(ls -d /sdk/build-tools/* | sort -V | tail -1); p=$(ls -d /sdk/platforms/android-* | sort -V | tail -1); o=bangun/apk; j=app/src/id/voriella/voriella
 rm -rf $o; mkdir -p $o/{kelas,dex,isi/lib/arm64-v8a,isi/assets/{suara,asisten,layar,karakter,bahasa,lisensi}} dist
 $bt/aapt2 compile --dir app/res -o $o/res.zip
-$bt/aapt2 link -o $o/a.apk -I $p/android.jar --manifest app/AndroidManifest.xml --java $o/gen $o/res.zip
+$bt/aapt2 link -o $o/a.apk -I $p/android.jar --manifest app/AndroidManifest.xml --java $o/gen --stable-ids app/nomor-res.txt --emit-ids $o/nomor.txt $o/res.zip
+sort -t= -k2 $o/nomor.txt > app/nomor-res.txt  # nomornya tetap antarversi: titik evolusi yang lebih lama memakainya
 javac --release 17 -nowarn -classpath $p/android.jar -d $o/kelas $(find app/src $o/gen -name '*.java')
 $bt/d8 --release --min-api 29 --lib $p/android.jar --output $o/dex $(find $o/kelas -name '*.class')
 [ ! -f $p/data/api-versions.xml ] || skrip/periksa_api.py $bt/dexdump $p/data/api-versions.xml $o/dex/classes.dex

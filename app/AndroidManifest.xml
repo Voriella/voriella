@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="id.voriella.voriella" android:versionCode="41" android:versionName="0.8.9">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="id.voriella.voriella" android:versionCode="42" android:versionName="0.9.0">
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -13,6 +13,9 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Karakternya di atas aplikasi lain (Kawan), bila pengguna mengizinkannya. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Memasang rilis barunya sendiri (Perbarui). Android tetap menolak APK yang tanda tangannya lain. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <queries>
@@ -26,10 +29,12 @@
     </queries>
     <!-- usesCleartextTraffic: model di server rumah boleh lewat http; AsistenOtak.wrong menolak http ke luar jaringan sendiri.
          extractNativeLibs: Android hanya menjalankan program dari folder pustaka. -->
-    <application android:allowBackup="false" android:label="Voriella" android:icon="@drawable/ikon" android:supportsRtl="true" android:extractNativeLibs="true"
+    <!-- Pabrik memilih kode yang dijalankan: yang asli, atau satu titik di pohon evolusi. -->
+    <application android:name=".Aplikasi" android:appComponentFactory="id.voriella.voriella.Pabrik" android:allowBackup="false" android:label="Voriella" android:icon="@drawable/ikon" android:supportsRtl="true" android:extractNativeLibs="true"
         android:usesCleartextTraffic="true" android:theme="@style/Galaksi">
         <activity android:name=".AsistenActivity" android:exported="true" android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize|stateHidden">
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/pintasan" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -54,6 +59,8 @@
         <activity android:name=".CatatanActivity" android:exported="false" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
         <activity android:name=".DockerActivity" android:exported="false" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
         <activity android:name=".TentangActivity" android:exported="false" android:launchMode="singleTop" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".PohonActivity" android:exported="false" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".GantiActivity" android:exported="false" android:process=":ganti" android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true" />
         <activity android:name=".LisensiActivity" android:exported="false" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
         <activity android:name=".WidgetActivity" android:exported="false" android:launchMode="singleTop" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
         <!-- Widget layar utama, isinya rancangan Voriella. Empat ukuran, satu mesin. -->
@@ -83,6 +90,8 @@
         </receiver>
         <receiver android:name=".Widget$Ketuk" android:exported="false" />
         <service android:name=".AsistenJadwal" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name=".Perbarui" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <receiver android:name=".Perbarui$Kabar" android:exported="false" />
         <!-- Asisten bawaan HP, bila pengguna memilihnya. -->
         <service android:name=".Panggilan" android:exported="true" android:label="Voriella" android:permission="android.permission.BIND_VOICE_INTERACTION">
             <meta-data android:name="android.voice_interaction" android:resource="@xml/panggilan" />

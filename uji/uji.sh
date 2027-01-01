@@ -25,6 +25,10 @@ javac -d "$out/k" -cp "$out/k:${JSON_JAR:-$out/json.jar}" app/src/id/voriella/vo
 java -cp "$out/k:${JSON_JAR:-$out/json.jar}" id.voriella.voriella.UjiIsiDaya
 javac -d "$out/k" -cp "$out/k:${JSON_JAR:-$out/json.jar}" app/src/id/voriella/voriella/LinuxRun.java app/src/id/voriella/voriella/AsistenPi.java uji/UjiUlang.java
 java -cp "$out/k:${JSON_JAR:-$out/json.jar}" id.voriella.voriella.UjiUlang
+javac -d "$out/k" -cp "$out/k:${JSON_JAR:-$out/json.jar}" app/src/id/voriella/voriella/Rilis.java uji/UjiRilis.java
+java -cp "$out/k:${JSON_JAR:-$out/json.jar}" id.voriella.voriella.UjiRilis
+javac -d "$out/k" -cp "$out/k:${JSON_JAR:-$out/json.jar}" app/src/id/voriella/voriella/Pohon.java uji/UjiPohon.java
+java -cp "$out/k:${JSON_JAR:-$out/json.jar}" id.voriella.voriella.UjiPohon
 javac -d "$out/k" -cp "$out/k" uji/UjiKata.java
 java -cp "$out/k" id.voriella.voriella.UjiKata
 ! command -v python3 >/dev/null || python3 skrip/kata.py

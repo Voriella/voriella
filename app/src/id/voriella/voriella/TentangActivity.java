@@ -23,7 +23,7 @@ import java.util.Map;
 
 /** Ingatannya, ruang kerjanya, kebiasaannya, dan layanan yang dipakainya untuk berpikir. */
 public final class TentangActivity extends Dasar {
-    private static final String BRAIN = "otak", HOME = "https://github.com/Voriella/voriella";
+    private static final String BRAIN = "otak", UPDATE = "perbarui", HOME = Perbarui.REPO;
     private LinearLayout box;
     private LinearLayout body;
     private Boolean programs;  // null: belum diketahui
@@ -31,6 +31,11 @@ public final class TentangActivity extends Dasar {
     /** Langsung ke pilihan layanan AI. */
     static Intent brain(Context c) {
         return new Intent(c, TentangActivity.class).putExtra(BRAIN, true);
+    }
+
+    /** Langsung memeriksa versi baru. */
+    static Intent update(Context c) {
+        return new Intent(c, TentangActivity.class).putExtra(UPDATE, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
     }
 
     @Override
@@ -43,6 +48,13 @@ public final class TentangActivity extends Dasar {
         s.addView(body);
         root.addView(s, new LinearLayout.LayoutParams(-1, 0, 1));
         if (saved == null && getIntent().getBooleanExtra(BRAIN, false)) service();
+        if (saved == null && getIntent().getBooleanExtra(UPDATE, false)) update();
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        if (i.getBooleanExtra(UPDATE, false)) update();
     }
 
     @Override
@@ -50,6 +62,10 @@ public final class TentangActivity extends Dasar {
         super.onResume();
         draw();
         check();
+        Rilis r = waiting;
+        if (r == null || !Perbarui.allowed(this)) return;
+        waiting = null;
+        if (!busy()) bring(r);
     }
 
     private long used = -1;
@@ -198,6 +214,10 @@ public final class TentangActivity extends Dasar {
 
         group(Kata.t("Lanjutan"));
         put(look.row(R.drawable.asisten_kotak, look.blue, "Docker", Kata.t("Container dan image di ruang kerjanya"), next(), v -> startActivity(new Intent(this, DockerActivity.class))));
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            Pohon.Titik t = new Pohon(getFilesDir()).get(new Pohon(getFilesDir()).active());
+            put(look.row(R.drawable.asisten_mekar, look.accent, Kata.t("Pohon evolusi"), t == null ? Kata.f("{0} mengubah kode aplikasinya sendiri", AsistenAgen.NAME) : Kata.f("Memakai {0}", t.name), next(), v -> startActivity(new Intent(this, PohonActivity.class))));
+        }
         boolean watched = self.watched();
         put(look.lead(look.toggle(Kata.t("Pantauan dari komputer"), Kata.t("Lewat adb"), watched, v -> {
             if (watched) later(() -> self.watched(false), null, this::draw);
@@ -205,7 +225,16 @@ public final class TentangActivity extends Dasar {
         }), R.drawable.asisten_komputer, look.blue));
 
         group(Kata.t("Tentang aplikasi"));
-        put(look.row(R.drawable.asisten_kotak, look.accent, Kata.t("Versi"), version(), next(), v -> browse(HOME + "/releases")));
+        boolean official = Perbarui.mine(this), renews = Perbarui.on(this);
+        put(look.row(R.drawable.asisten_kotak, look.accent, Kata.t("Versi"), Perbarui.version(this), official ? word(Kata.t("Periksa")) : next(), v -> {
+            if (official) update();
+            else browse(HOME + "/releases");
+        }));
+        if (official) put(look.lead(look.toggle(Kata.t("Perbarui sendiri"), Kata.t("Dari GitHub, lewat Wi-Fi, saat tidak dipakai"), renews, v -> {
+            Perbarui.set(this, !renews);
+            draw();
+            if (!renews && !Perbarui.allowed(this)) permit();
+        }), R.drawable.asisten_daya, look.green));
         put(look.row(R.drawable.asisten_web, look.blue, Kata.t("Kode sumber"), HOME.substring(8), next(), v -> browse(HOME)));
         put(look.row(R.drawable.asisten_dukung, look.rose, Kata.f("Dukung {0}", AsistenAgen.NAME), Kata.t("Lewat GitHub Sponsors"), next(), v -> browse("https://github.com/sponsors/Voriella")));
         put(look.row(R.drawable.layar_daftar, look.gold, Kata.t("Lisensi"), Kata.t("GPL v3, dan karya pihak lain"), next(), v -> startActivity(new Intent(this, LisensiActivity.class))));
@@ -217,12 +246,49 @@ public final class TentangActivity extends Dasar {
         put(forget);
     }
 
-    private String version() {
-        try {
-            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
-        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
-            return "";
-        }
+    // ---- Versi baru ----
+
+    private boolean looking;
+    private Rilis waiting;  // dipasang begitu izinnya diberikan
+
+    private void update() {
+        if (looking) return;
+        looking = true;
+        say(Kata.t("Memeriksa versi baru…"));
+        Rilis[] r = new Rilis[1];
+        boolean[] asked = new boolean[1];
+        later(() -> {
+            r[0] = Perbarui.find(this);
+            asked[0] = true;
+        }, null, () -> {
+            looking = false;
+            if (!asked[0]) return;
+            if (r[0] == null) say(Kata.t("Sudah versi terbaru."));
+            else offer(r[0]);
+        });
+    }
+
+    private void offer(Rilis r) {
+        String more = r.notes.length() > 1500 ? r.notes.substring(0, 1500) + "…" : r.notes;
+        sheet(Kata.f("Versi {0} sudah ada", r.version)).text(more.replace("**", "").replace("`", "").replace("\r", "")).text(Kata.f("Unduhannya {0}. Aplikasinya tertutup sebentar saat dipasang, dan container yang berjalan ikut berhenti. Ingatan dan percakapannya tetap ada.", gb(r.size)))
+                .quiet(Kata.t("Nanti"), null).main(Kata.t("Perbarui"), () -> {
+                    if (!Perbarui.allowed(this)) {
+                        waiting = r;
+                        permit();
+                    } else if (!busy()) bring(r);
+                }).show();
+    }
+
+    private void bring(Rilis r) {
+        TextView t = look.text(Kata.f("Mengunduh {0}%", 0), 15.5f, look.text2, false);
+        Lembar l = sheet(Kata.f("Versi {0}", r.version)).view(t, 8).show();
+        later(() -> Perbarui.install(this, Perbarui.fetch(this, r, n -> runOnUiThread(() -> t.setText(n < 100 ? Kata.f("Mengunduh {0}%", n) : Kata.t("Memasang…"))))), null, () -> body.postDelayed(l::close, 2500));
+    }
+
+    /** Android meminta izin ini sekali untuk tiap aplikasi yang memasang APK. */
+    private void permit() {
+        sheet(Kata.t("Izinkan memasang pembaruan?")).text(Kata.f("Di halaman berikutnya nyalakan izin untuk {0}, lalu kembali ke sini. Yang dipasangnya dari GitHub hanya {0} sendiri, dan Android menolak berkas yang bukan dari pembuat yang sama.", AsistenAgen.NAME))
+                .quiet(Kata.t("Batal"), null).main(Kata.t("Buka setelan"), () -> startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:" + getPackageName())))).show();
     }
 
     private void tongue() {
@@ -269,14 +335,21 @@ public final class TentangActivity extends Dasar {
 
     private void forget() {
         if (busy()) return;
-        sheet(Kata.t("Hapus ingatan dan ruang kerja?")).text(Kata.f("{0} akan lupa semuanya: catatan, percakapan, alat dan layar buatannya beserta isinya, jadwal, dan cadangannya. Ini tidak bisa dibatalkan. Berkas dan aplikasi lain tidak tersentuh.", AsistenAgen.NAME)).quiet(Kata.t("Jangan hapus"), null).main(Kata.t("Hapus semua"), () -> later(() -> {
+        boolean[] evolved = new boolean[1];
+        sheet(Kata.t("Hapus ingatan dan ruang kerja?")).text(Kata.f("{0} akan lupa semuanya: catatan, percakapan, alat dan layar buatannya beserta isinya, jadwal, pohon evolusi, dan cadangannya. Ini tidak bisa dibatalkan. Berkas dan aplikasi lain tidak tersentuh.", AsistenAgen.NAME)).quiet(Kata.t("Jangan hapus"), null).main(Kata.t("Hapus semua"), () -> later(() -> {
             AsistenDiri.get(this).forget();
             AsistenJadwal.clear(this);
             new LayarBerkas(getFilesDir()).clear();
             AsistenIsiDaya.files(this).clear();
             new Riwayat(getFilesDir()).clear();
             AsistenActivity.go(null);
-        }, Kata.t("Sudah dihapus."), this::draw)).show();
+            Pohon p = new Pohon(getFilesDir());
+            evolved[0] = p.active() != 0;
+            p.clear();
+        }, Kata.t("Sudah dihapus."), () -> {
+            if (evolved[0]) GantiActivity.go(this);
+            else draw();
+        })).show();
     }
 
     static void plans(Dasar a, Runnable then) {

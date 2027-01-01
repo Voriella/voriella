@@ -7,6 +7,7 @@ buatannya sendiri, dan bisa mengerjakan sesuatu di aplikasi lain atas izinmu. Na
 
 - Android 10 ke atas, arm64. Otaknya langganan ChatGPT, Claude, atau server sendiri.
 - Bahasa Indonesia dan Inggris; bahasa lain bisa dibuatkan Voriella.
+- Pohon evolusi: Voriella mengubah dan merakit kode aplikasinya sendiri di HP. Tiap hasilnya satu cabang yang bisa dipakai, diubah, atau dihapus, dan yang asli selalu ada.
 
 ## Membangun
 

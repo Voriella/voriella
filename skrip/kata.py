@@ -5,7 +5,8 @@ import glob, json, re, sys
 AKAR = __file__.rsplit('/', 2)[0] if '/' in __file__ else '..'
 # Tetap berbahasa Indonesia di dalam kode, karena juga dipakai membandingkan; diterjemahkan oleh yang menampilkannya.
 TETAPAN = ["Minta sesuatu", "Sedang berpikir", "Sedang bekerja", "Menunggu kamu", "Menghentikan", "Tiada", "Terhenti", "Layanan AI macet, mencoba lagi", "Menyalakan ruang kerjanya",
-    "Izinkan", "Ganti", "Bunuh", "Hapus", "Buka", "Pasang", "Cari", "Jalankan", "Hentikan", "Ketuk", "Tekan", "gagal", "selesai", "Dihentikan.", "ditolak", "dihentikan"]
+    "Izinkan", "Ganti", "Bunuh", "Hapus", "Buka", "Pasang", "Cari", "Jalankan", "Hentikan", "Ketuk", "Tekan", "gagal", "selesai", "Dihentikan.", "ditolak", "dihentikan", "Mulai", "Hasil rakit titik ini tidak ada. Minta dirakit lagi.",
+    "Titik yang sedang dipakai tidak bisa dihapus. Pakai yang lain dulu.", "Titik ini masih punya anak. Hapus anaknya dulu."]
 S = r'"(?:[^"\\]|\\.)*"'
 def kunci():
     k = set(TETAPAN)

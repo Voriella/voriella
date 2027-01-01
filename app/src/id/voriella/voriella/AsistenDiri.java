@@ -315,7 +315,7 @@ final class AsistenDiri {
         }
     }
 
-    private static String asset(Context c, String name) throws IOException {
+    static String asset(Context c, String name) throws IOException {
         try (java.io.InputStream in = c.getAssets().open("asisten/" + name)) {
             java.io.ByteArrayOutputStream all = new java.io.ByteArrayOutputStream();
             byte[] b = new byte[8192];
@@ -341,6 +341,24 @@ final class AsistenDiri {
             return linux.run(LinuxRun.LIMIT + "; " + line, HOME, seconds, given);
         } finally {
             leave();
+        }
+    }
+
+    /** Seperti run, dengan masukan yang dibaca programnya sampai habis. Tidak menutupnya. */
+    LinuxRun feed(String line, int seconds, java.io.InputStream in) throws IOException, InterruptedException {
+        enter();
+        try {
+            return linux.run(line, HOME, seconds, null, in);
+        } finally {
+            leave();
+        }
+    }
+
+    /** Padam sekarang juga, beserta container-nya: aplikasinya akan dibuka ulang. */
+    void stop() throws IOException {
+        synchronized (work) {
+            if (busy > 0) throw new IOException(Kata.t("Ruangnya sedang dipakai. Coba lagi sebentar."));
+            if (linux.on()) off();
         }
     }
 
@@ -431,6 +449,11 @@ final class AsistenDiri {
             offline.getParentFile().mkdirs();
             if (!offline.exists()) Files.write(offline.toPath(), new byte[0]);
         }
+    }
+
+    /** Kode sumbernya sudah ada di ruangnya. */
+    boolean evolving() {
+        return installed() && read("/evolusi/kode/.git/HEAD", 200) != null;
     }
 
     // ---- Catatan ----
@@ -588,6 +611,7 @@ final class AsistenDiri {
         if (!alone) Bahasa.tools(c, this, l);
         if (!alone) AsistenBerkas.tools(c, this, l);
         if (!alone) ports.tools(l);
+        if (!alone) Evolusi.tools(c, this, l);
         return l;
     }
 }

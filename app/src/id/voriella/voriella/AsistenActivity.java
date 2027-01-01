@@ -171,6 +171,9 @@ public class AsistenActivity extends Dasar {
         p.leftMargin = p.rightMargin = look.dp(18);
         pet.lean(0, start);
         if (small()) {
+            pet.setOnClickListener(v -> whole());
+            pet.setContentDescription(Kata.f("Buka {0}", AsistenAgen.NAME));
+            pet.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
             pet.setVisibility(View.INVISIBLE);
             under.setClipChildren(false);
             stage.setClipChildren(false);
@@ -308,6 +311,8 @@ public class AsistenActivity extends Dasar {
         front = true;
         if (!small()) inFront = true;
         AsistenJadwal.arm(this);
+        Perbarui.arm(this);
+        if (!small()) evolved();
         Tangan.tidy(this);
         // Tanpa izin ini kabar dari jadwalnya tidak terlihat; baru diminta sesudah ada jadwal.
         if (Build.VERSION.SDK_INT >= 33 && !askedToTell && AsistenJadwal.any(this) && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -1290,7 +1295,48 @@ public class AsistenActivity extends Dasar {
         lit();
         save();
         down();
-        if (!small()) stale();
+        if (!small() && !stale()) planted();
+    }
+
+    /** Hasil evolusi yang baru ditanam: langsung bisa dipakai. */
+    private void planted() {
+        int id = Evolusi.fresh;
+        Pohon.Titik t = id == 0 || !front ? null : new Pohon(getFilesDir()).get(id);
+        if (t == null) return;
+        Evolusi.fresh = 0;
+        sheet(Kata.f("Pakai {0} sekarang?", t.name)).text(t.wish + "\n\n" + Kata.t("Aplikasinya dibuka ulang sebentar, dan container yang berjalan ikut berhenti. Percakapan ini tetap ada. Kamu bisa berganti kapan saja di Dirinya, Pohon evolusi."))
+                .quiet(Kata.t("Nanti"), null).main(Kata.t("Pakai"), () -> PohonActivity.use(this, id)).show();
+    }
+
+    /** Sesudah menyala: kabar bila yang dipilih gagal, dan gambar Kamar untuk pohonnya. */
+    private void evolved() {
+        planted();
+        Pohon tree = new Pohon(getFilesDir());
+        String bad = tree.failed();
+        if (bad != null) sheet(Kata.t("Kembali ke yang asli")).text(Kata.f("“{0}” dua kali berhenti sendiri saat dibuka, jadi sekarang yang dipakai {1} yang asli. Ingatan dan percakapannya tetap ada. Minta {1} memperbaikinya, atau pilih titik lain di pohon evolusi.", bad, AsistenAgen.NAME)).main(Kata.t("Tutup"), null).show();
+        int id = tree.active();
+        Pohon.Titik t = tree.get(id);
+        java.io.File f = tree.picture(id);
+        if (tree.all().isEmpty() || tree.stale() || f.lastModified() > (t == null ? 0 : t.changed)) return;
+        root.postDelayed(() -> {
+            if (!front || !home || !hasWindowFocus() || all.getWidth() == 0 || field.length() > 0) return;
+            float s = 330f / all.getWidth();
+            android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(330, Math.round(all.getHeight() * s), android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas c = new android.graphics.Canvas(b);
+            c.scale(s, s);
+            try {
+                all.draw(c);
+            } catch (RuntimeException e) {
+                return;  // tanpa gambar saja
+            }
+            new Thread(() -> {
+                try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) {
+                    b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 84, o);
+                } catch (IOException e) {
+                    f.delete();
+                }
+            }, "voriella-gambar").start();
+        }, 2500);
     }
 
     /** Bahasanya berganti: seluruh layarnya dibuat lagi, dengan percakapan yang sama. */

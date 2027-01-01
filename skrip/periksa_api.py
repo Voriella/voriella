@@ -15,6 +15,11 @@ DIJAGA = """
 android/accessibilityservice/AccessibilityService$ScreenshotResult.getColorSpace()Landroid/graphics/ColorSpace;
 android/accessibilityservice/AccessibilityService$ScreenshotResult.getHardwareBuffer()Landroid/hardware/HardwareBuffer;
 android/app/ActivityOptions.setPendingIntentBackgroundActivityStartMode(I)Landroid/app/ActivityOptions;
+android/content/res/Resources.addLoaders([Landroid/content/res/loader/ResourcesLoader;)V
+android/content/res/loader/ResourcesLoader.<init>()V
+android/content/res/loader/ResourcesLoader.addProvider(Landroid/content/res/loader/ResourcesProvider;)V
+android/content/res/loader/ResourcesProvider.loadFromApk(Landroid/os/ParcelFileDescriptor;)Landroid/content/res/loader/ResourcesProvider;
+android/content/pm/PackageInstaller$SessionParams.setRequireUserAction(I)V
 android/view/Window.setDecorFitsSystemWindows(Z)V
 android/view/WindowInsets.getInsets(I)Landroid/graphics/Insets;
 android/view/WindowInsets$Type.displayCutout()I
