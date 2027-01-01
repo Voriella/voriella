@@ -146,18 +146,18 @@ Voriella is free and built by one person. If it is useful to you, you can [spons
 
 ## License
 
-Voriella is licensed under the [GNU GPL v3](LICENSE), except `HomeLook.java`, which is under the GNU AGPL v3 because its layout and colors follow
+Voriella is licensed under the [GNU GPL v3](LICENSE), except `HomeLook.java`, which is under the [GNU AGPL v3](lisensi/AGPL-3.0.txt) because its layout and colors follow
 [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go).
 
-It includes or downloads work by others:
+It includes or downloads work by others. Their license texts are in [`lisensi`](lisensi):
 
 | Part | License |
 |---|---|
-| gVisor (`app/gvisor`: `librunsc`, `libgv_*`, `libjaring`) | Apache-2.0 |
-| TinyASR and its models (`app/suara`) | Apache-2.0 |
-| Silero VAD (`app/suara/silero_vad.onnx.gz`) | MIT |
-| A2UI screen components and Material Icons (`layar`) | Apache-2.0 |
-| Figtree typeface (`app/font`) | OFL 1.1 |
+| gVisor, modified (`app/gvisor`: `librunsc`, `libgv_*`, `libjaring`) | [Apache-2.0 and others](lisensi/gVisor.txt) |
+| TinyASR and its models (`app/suara`) | [Apache-2.0](app/suara/TinyASR-LICENSE.txt) |
+| Silero VAD (`app/suara/silero_vad.onnx.gz`) | [MIT](lisensi/Silero-VAD.txt) |
+| A2UI screen components, their libraries, and Material Icons (`layar`) | [Apache-2.0 and others](lisensi/layar.txt) |
+| Figtree typeface (`app/font`) | [OFL 1.1](app/font/Figtree-OFL.txt) |
 | Pi, the agent engine, downloaded during setup | MIT |
 | Ubuntu, downloaded from ubuntu.com | Each package's own license |
 

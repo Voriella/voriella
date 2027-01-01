@@ -204,8 +204,8 @@ public final class Uji {
         m = last().getJSONArray("messages");
         ok("chat completions: hasil alat sesudah permintaannya", m.getJSONObject(2).getJSONArray("tool_calls").getJSONObject(0).getString("id").equals("c1") && m.getJSONObject(3).getString("tool_call_id").equals("c1"));
 
-        ok("alamat", AsistenOtak.wrong("https://a.com") == null && AsistenOtak.wrong("http://192.168.1.10:20128/v1") == null && AsistenOtak.wrong("http://a.com") != null
-                && AsistenOtak.wrong("http://192.168.1.10.jahat.com") != null && AsistenOtak.wrong("http://192.168.1.1@jahat.com") != null && AsistenOtak.wrong("ftp://a") != null);
+        ok("alamat", AsistenOtak.wrong("https://a.com") == null && AsistenOtak.wrong("http://10.0.0.5:8080/v1") == null && AsistenOtak.wrong("http://a.com") != null
+                && AsistenOtak.wrong("http://10.0.0.5.jahat.com") != null && AsistenOtak.wrong("http://10.0.0.5@jahat.com") != null && AsistenOtak.wrong("ftp://a") != null);
         s.stop(0);
         System.out.println(failed == 0 ? "SEMUA LULUS" : failed + " GAGAL");
         System.exit(failed == 0 ? 0 : 1);

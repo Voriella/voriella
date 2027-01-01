@@ -15,14 +15,14 @@ penandatangan, yang tidak ada di repo ini.
 
 ## Lisensi
 
-Kode Voriella tulisan sendiri, dan lisensinya di [LICENSE](LICENSE). Yang dikemas atau diunduh dari pihak lain:
+Kode Voriella tulisan sendiri, dan lisensinya [GNU GPL v3](LICENSE), kecuali `HomeLook.java` yang memakai [GNU AGPL v3](lisensi/AGPL-3.0.txt) karena susunan dan warnanya mengikuti [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go). Yang dikemas atau diunduh dari pihak lain, dengan teks lisensi di [`lisensi`](lisensi):
 
 | Bagian | Lisensi |
 |---|---|
-| gVisor (`app/gvisor`: `librunsc`, `libgv_*`, `libjaring`) | Apache-2.0 |
-| TinyASR dan modelnya (`app/suara`) | Apache-2.0 |
-| Silero VAD (`app/suara/silero_vad.onnx.gz`) | MIT |
-| Komponen layar A2UI dan Material Icons (`layar`) | Apache-2.0 |
-| Huruf Figtree (`app/font`) | OFL 1.1 |
+| gVisor yang diubah (`app/gvisor`: `librunsc`, `libgv_*`, `libjaring`) | [Apache-2.0 dan lainnya](lisensi/gVisor.txt) |
+| TinyASR dan modelnya (`app/suara`) | [Apache-2.0](app/suara/TinyASR-LICENSE.txt) |
+| Silero VAD (`app/suara/silero_vad.onnx.gz`) | [MIT](lisensi/Silero-VAD.txt) |
+| Komponen layar A2UI, pustakanya, dan Material Icons (`layar`) | [Apache-2.0 dan lainnya](lisensi/layar.txt) |
+| Huruf Figtree (`app/font`) | [OFL 1.1](app/font/Figtree-OFL.txt) |
 | Pi, mesin agennya, diunduh saat ruang disiapkan | MIT |
 | Ubuntu, diunduh dari ubuntu.com | lisensi tiap paketnya |
