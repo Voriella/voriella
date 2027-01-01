@@ -35,6 +35,33 @@ final class LampiranPilih {
         if (f != null) for (File x : f) if (x.lastModified() < System.currentTimeMillis() - 86_400_000L) x.delete();
     }
 
+    /** Berkas sementara yang masih kosong. */
+    static File fresh(Context c) throws IOException {
+        dir(c).mkdirs();
+        return File.createTempFile("lampiran", null, dir(c));
+    }
+
+    /** Gambar kecilnya untuk percakapan, atau null bila HP tidak mengenalnya. */
+    static byte[] small(File f) {
+        try {
+            Bitmap b = decode(f, SHOWN);
+            byte[] j = jpeg(b, SHOWN, 80);
+            b.recycle();
+            return j;
+        } catch (IOException | RuntimeException | OutOfMemoryError e) {
+            return null;
+        }
+    }
+
+    private static Bitmap decode(File f, int side) throws IOException {
+        return ImageDecoder.decodeBitmap(ImageDecoder.createSource(f), (d, i, s) -> {
+            int w = i.getSize().getWidth(), h = i.getSize().getHeight();
+            float k = Math.min(1f, (float) side / Math.max(w, h));
+            d.setTargetSize(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)));
+            d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+        });
+    }
+
     /** Lama: jangan dari thread layar. */
     static Lampiran read(Context c, Uri u) throws IOException {
         // Pemilihnya aplikasi lain: ia tidak boleh menunjuk berkas milik aplikasi ini sendiri, misalnya kunci API.
@@ -47,9 +74,7 @@ final class LampiranPilih {
         } catch (RuntimeException ignored) {
             // tanpa nama pun masih bisa dibaca
         }
-        File to = dir(c);
-        to.mkdirs();
-        to = File.createTempFile("lampiran", null, to);
+        File to = fresh(c);
         long n = 0;
         try (InputStream in = r.openInputStream(u); OutputStream out = new FileOutputStream(to)) {
             if (in == null) throw new IOException();
@@ -69,12 +94,7 @@ final class LampiranPilih {
         }
         byte[] picture = null, small = null;
         if (type != null && type.startsWith("image/") && !type.contains("svg")) try {
-            Bitmap b = ImageDecoder.decodeBitmap(ImageDecoder.createSource(to), (d, i, s) -> {
-                int w = i.getSize().getWidth(), h = i.getSize().getHeight();
-                float k = Math.min(1f, (float) SEEN / Math.max(w, h));
-                d.setTargetSize(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)));
-                d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
-            });
+            Bitmap b = decode(to, SEEN);
             picture = jpeg(b, SEEN, 85);
             small = jpeg(b, SHOWN, 80);
             b.recycle();

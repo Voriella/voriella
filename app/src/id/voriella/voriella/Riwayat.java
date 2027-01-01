@@ -49,6 +49,23 @@ final class Riwayat {
         for (int i = 0; i < all.length - MOST; i++) delete(all[i].getName().substring(0, all[i].getName().length() - 5));
     }
 
+    /** Berkas pemberiannya, dipindahkan ke sebelah percakapannya dan terhapus bersamanya. Kembalinya namanya. */
+    synchronized String file(String session, File from) throws IOException {
+        at(session);
+        dir.mkdirs();
+        for (int n = 1; ; n++) {
+            File f = new File(dir, session + "." + n + ".berkas");
+            if (f.exists()) continue;
+            Files.move(from.toPath(), f.toPath());
+            return f.getName();
+        }
+    }
+
+    /** Null bila namanya bukan buatan file(). */
+    File file(String name) {
+        return name.matches("layar-[0-9]{1,19}\\.[0-9]{1,6}\\.berkas") ? new File(dir, name) : null;
+    }
+
     /** Gambar kecil dari lampiran, di sebelah percakapannya dan terhapus bersamanya. Kembalinya namanya. */
     synchronized String picture(String session, byte[] jpeg) throws IOException {
         at(session);
@@ -144,7 +161,7 @@ final class Riwayat {
 
     synchronized void delete(String session) {
         at(session).delete();
-        File[] f = dir.listFiles((d, n) -> n.startsWith(session + ".") && n.endsWith(".jpg"));
+        File[] f = dir.listFiles((d, n) -> n.startsWith(session + ".") && (n.endsWith(".jpg") || n.endsWith(".berkas")));
         if (f != null) for (File x : f) x.delete();
     }
 

@@ -686,6 +686,9 @@ public class AsistenActivity extends Dasar {
                         // kartu yang rusak tidak menghalangi yang lain
                     }
                     break;
+                case "kirim":
+                    given(x);
+                    break;
                 default:
                     note(x.optString("isi"));
             }
@@ -762,14 +765,8 @@ public class AsistenActivity extends Dasar {
                 v = paper(o.optString("nama"), o.optString("besar"));
                 p = new LinearLayout.LayoutParams(-2, -2);
             } else {
-                ImageView g = new ImageView(this);
-                g.setImageBitmap(b);
-                g.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                round(g, 20);
-                g.setContentDescription(o.optString("nama"));
-                float k = Math.min(look.dp(230) / (float) b.getWidth(), look.dp(260) / (float) b.getHeight());
-                p = new LinearLayout.LayoutParams(Math.max(look.dp(64), Math.round(b.getWidth() * k)), Math.max(look.dp(64), Math.round(b.getHeight() * k)));
-                v = g;
+                v = photo(b, o.optString("nama"));
+                p = (LinearLayout.LayoutParams) v.getLayoutParams();
             }
             p.gravity = Gravity.END;
             v.setLayoutParams(p);
@@ -800,6 +797,67 @@ public class AsistenActivity extends Dasar {
 
     private void note(String s) {
         add(look.text(s, 14, look.text2, false), 14);
+    }
+
+    private View photo(android.graphics.Bitmap b, String what) {
+        ImageView g = new ImageView(this);
+        g.setImageBitmap(b);
+        g.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        round(g, 20);
+        g.setContentDescription(what);
+        float k = Math.min(look.dp(230) / (float) b.getWidth(), look.dp(260) / (float) b.getHeight());
+        g.setLayoutParams(new LinearLayout.LayoutParams(Math.max(look.dp(64), Math.round(b.getWidth() * k)), Math.max(look.dp(64), Math.round(b.getHeight() * k))));
+        return g;
+    }
+
+    // ---- Berkas pemberiannya ----
+
+    /** Yang baru diberikannya, dipindahkan ke percakapan ini. */
+    private void gives() {
+        for (Lampiran l; (l = AsistenBerkas.made.poll()) != null; ) try {
+            Riwayat r = new Riwayat(getFilesDir());
+            JSONObject o = keep("kirim", l.name).put("berkas", r.file(session, l.file)).put("jenis", l.type).put("besar", Lampiran.size(l.size));
+            if (l.small != null) o.put("gambar", r.picture(session, l.small));
+            given(o);
+        } catch (IOException | JSONException e) {
+            Log.w("Voriella", "voriella: pemberian", e);
+            say(Kata.f("{0} tidak bisa ditampilkan. Periksa sisa penyimpanan HP.", l.name));
+        }
+    }
+
+    private void given(JSONObject o) {
+        File f = new Riwayat(getFilesDir()).picture(o.optString("gambar"));
+        android.graphics.Bitmap b = f == null ? null : android.graphics.BitmapFactory.decodeFile(f.getPath());
+        if (b != null) {
+            View v = photo(b, o.optString("isi"));
+            v.setOnClickListener(w -> offer(o));
+            add(v, 14);
+        }
+        result(b == null ? R.drawable.asisten_berkas : R.drawable.asisten_gambar, o.optString("isi"), Kata.f("{0}. Ketuk untuk menyimpan atau membuka", o.optString("besar")), v -> offer(o));
+    }
+
+    private void offer(JSONObject o) {
+        String name = o.optString("isi"), type = o.optString("jenis");
+        File f = new Riwayat(getFilesDir()).file(o.optString("berkas"));
+        if (f == null || !f.isFile()) {
+            say(Kata.t("Berkas itu sudah tidak ada."));
+            return;
+        }
+        android.net.Uri u = BerkasKirim.of(f.getName(), name);
+        boolean picture = type.startsWith("image/");
+        sheet(name).choice(Kata.t("Simpan ke HP"), picture ? Kata.t("Ke Galeri, album Voriella") : Kata.t("Ke folder Download/Voriella"),
+                        () -> later(() -> BerkasKirim.save(getApplicationContext(), f, name, type), picture ? Kata.t("Tersimpan di Galeri, album Voriella.") : Kata.t("Tersimpan di folder Download/Voriella."), null))
+                .choice(Kata.t("Buka"), Kata.t("Di aplikasi lain"), () -> hand(new Intent(Intent.ACTION_VIEW).setDataAndType(u, type), u))
+                .choice(Kata.t("Bagikan"), Kata.t("Kirim lewat aplikasi lain"), () -> hand(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null), u)).show();
+    }
+
+    private void hand(Intent i, android.net.Uri u) {
+        i.setClipData(android.content.ClipData.newRawUri(null, u));
+        try {
+            startActivity(i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+        } catch (android.content.ActivityNotFoundException e) {
+            say(Kata.t("Tidak ada aplikasi di HP ini yang bisa membukanya. Simpan atau bagikan saja."));
+        }
     }
 
     // ---- Lampiran ----
@@ -1188,6 +1246,7 @@ public class AsistenActivity extends Dasar {
         if (wrong == null && aloud && !spoke.isEmpty()) speak(spoke);
         aloud = false;
         gone = false;
+        gives();
         gifts();
         widgets();
         lit();

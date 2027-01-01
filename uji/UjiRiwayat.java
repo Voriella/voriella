@@ -60,7 +60,11 @@ public final class UjiRiwayat {
         ok("hanya lampiran: judulnya nama berkasnya", r.read("layar-9002").optString("judul").equals("struk.jpg"));
         String g = r.picture("layar-9002", new byte[] {1}), h = r.picture("layar-9002", new byte[] {2}), other = r.picture("layar-900", new byte[] {3});
         ok("gambar lampiran", !g.equals(h) && r.picture(g).length() == 1 && r.picture("../layar-9002.json") == null && r.picture("layar-9002.json") == null);
+        File mine = Files.write(new File(d, "sementara").toPath(), new byte[] {4, 5}).toFile();
+        String gift = r.file("layar-9002", mine);
+        ok("berkas pemberian dipindahkan", !mine.exists() && r.file(gift).length() == 2 && r.file(g) == null && r.picture(gift) == null && r.file("../x.berkas") == null && r.file("layar-1.1.berkas/../../x") == null);
         r.delete("layar-9002");
+        ok("berkasnya ikut terhapus", !r.file(gift).exists());
         ok("gambarnya terhapus bersama percakapannya", !r.picture(g).exists() && !r.picture(h).exists() && r.picture(other).exists());
         r.clear();
         ok("semuanya dihapus", r.all().isEmpty());

@@ -444,6 +444,33 @@ final class AsistenDiri {
         return all == null ? "" : all.length() > LONGEST ? all.substring(0, LONGEST) + "\n[terpotong: catatan ini melebihi " + LONGEST + " huruf]" : all;
     }
 
+    /** Salinan satu berkas di foldernya ke aplikasi, dengan pemeriksaan yang sama dengan read(). Kembalinya besarnya. */
+    long copy(String name, File to, long most) throws IOException {
+        FileDescriptor top = null, fd = null;
+        try (java.io.FileOutputStream out = new java.io.FileOutputStream(to)) {
+            top = Os.open(linux.root().getPath(), OsConstants.O_RDONLY, 0);
+            fd = Os.open(linux.root().getPath() + HOME + name, OsConstants.O_RDONLY | OsConstants.O_NOFOLLOW | OsConstants.O_NONBLOCK, 0);
+            StructStat s = Os.fstat(fd);
+            if (!OsConstants.S_ISREG(s.st_mode) || s.st_nlink != 1 || !path(fd).equals(path(top) + HOME + name)) throw new IOException("Itu bukan berkas biasa. Folder dan tautan tidak bisa dikirim; salin dulu isinya.");
+            if (s.st_size == 0) throw new IOException("Berkasnya kosong.");
+            byte[] b = new byte[1 << 16];
+            long n = 0;
+            for (int k; (k = Os.read(fd, b, 0, b.length)) > 0; ) {
+                n += k;
+                if (n > most) throw new IOException("Berkasnya terlalu besar. Paling besar " + (most >> 20) + " MB.");
+                out.write(b, 0, k);
+            }
+            return n;
+        } catch (ErrnoException e) {
+            throw new IOException(e.errno == OsConstants.ENOENT ? "Berkas itu tidak ada." : "Berkas itu tidak bisa dibaca: " + e.getMessage());
+        } finally {
+            for (FileDescriptor f : new FileDescriptor[] {top, fd}) if (f != null) try {
+                Os.close(f);
+            } catch (ErrnoException ignored) {
+            }
+        }
+    }
+
     /** Isi satu berkas di foldernya, paling banyak most byte pertama. Null bila bukan berkas biasa. */
     String read(String name, int most) {
         FileDescriptor top = null, fd = null;
@@ -559,6 +586,7 @@ final class AsistenDiri {
         AsistenWidget.tools(c, l);
         AsistenIsiDaya.tools(c, l, alone);
         if (!alone) Bahasa.tools(c, this, l);
+        if (!alone) AsistenBerkas.tools(c, this, l);
         if (!alone) ports.tools(l);
         return l;
     }

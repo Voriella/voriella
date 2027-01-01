@@ -534,6 +534,20 @@
   "Paling banyak {0} lampiran di satu pesan.": "Up to {0} attachments per message.",
   "Tidak ada aplikasi pemilih berkas di HP ini.": "This phone has no app for picking files.",
   "Untuk membuka berkas, {0} perlu ruang kerjanya. Siapkan dulu dari berandanya.": "{0} needs its workspace to open files. Set it up from the home screen first.",
-  "{0} melihat gambarnya": "{0} can see the picture"
+  "{0} melihat gambarnya": "{0} can see the picture",
+  "Mengirim {0}": "Sending {0}",
+  "Berkasnya tidak bisa disimpan. Periksa sisa penyimpanan HP.": "The file could not be saved. Check the free storage on the phone.",
+  "{0} tidak bisa ditampilkan. Periksa sisa penyimpanan HP.": "{0} could not be shown. Check the free storage on the phone.",
+  "{0}. Ketuk untuk menyimpan atau membuka": "{0}. Tap to save or open",
+  "Berkas itu sudah tidak ada.": "That file is gone.",
+  "Simpan ke HP": "Save to phone",
+  "Ke Galeri, album Voriella": "To the gallery, Voriella album",
+  "Ke folder Download/Voriella": "To the Download/Voriella folder",
+  "Tersimpan di Galeri, album Voriella.": "Saved to the gallery, Voriella album.",
+  "Tersimpan di folder Download/Voriella.": "Saved to the Download/Voriella folder.",
+  "Di aplikasi lain": "In another app",
+  "Bagikan": "Share",
+  "Kirim lewat aplikasi lain": "Send with another app",
+  "Tidak ada aplikasi di HP ini yang bisa membukanya. Simpan atau bagikan saja.": "No app on this phone can open it. Save or share it instead."
  }
 }
