@@ -1,0 +1,25 @@
+/* Warna, huruf, dan sudutnya sama dengan bagian aplikasi yang asli (HomeLook.java). Selalu gelap. */
+:root {
+  --dasar: #201c2d; --k-kartu: #2d2939; --k-garis: #3b3748; --k-teks: #eae8ef; --k-redup: #a8a3b4; --k-aksen: #c6aafa; --di-aksen: #211731;
+  --baik: #7fdcb0; --awas: #ffd79a; --gawat: #ff9db0;
+  --seri1: #c6aafa; --seri2: #ffd79a; --seri3: #7cb8ff; --seri4: #7fdcb0; --seri5: #ff9ec4; --seri6: #e0dc8a;
+  color-scheme: dark;
+}
+:root {
+  --a2ui-font-family: Figtree, sans-serif; --a2ui-font-family-title: Figtree, sans-serif; --a2ui-icon-font-family: Ikon;
+  --a2ui-color-primary: var(--k-aksen); --a2ui-color-primary-hover: var(--k-aksen); --a2ui-color-on-primary: var(--di-aksen);
+  --a2ui-color-secondary: var(--k-kartu); --a2ui-color-secondary-hover: var(--k-kartu); --a2ui-color-on-secondary: var(--k-teks);
+  --a2ui-color-background: var(--dasar); --a2ui-color-on-background: var(--k-teks); --a2ui-color-surface: var(--k-kartu); --a2ui-color-on-surface: var(--k-teks);
+  --a2ui-color-input: var(--k-kartu); --a2ui-color-on-input: var(--k-teks); --a2ui-color-border: var(--k-garis);
+  --a2ui-text-color-text: var(--k-teks); --a2ui-text-caption-color: var(--k-redup);
+  --a2ui-card-background: var(--k-kartu); --a2ui-card-border: 1px solid var(--k-garis); --a2ui-card-box-shadow: none; --a2ui-card-border-radius: 20px; --a2ui-card-margin: 0;
+  --a2ui-border-radius: 12px; --a2ui-font-size: 16px; --a2ui-row-gap: 12px; --a2ui-column-gap: 12px; --a2ui-button-margin: 0; --a2ui-button-border-radius: 24px;
+  --a2ui-textfield-border-radius: 12px; --a2ui-textfield-padding: 11px 12px; --a2ui-checkbox-margin: 0; --a2ui-slider-margin: 0;
+  --a2ui-label-font-weight: 500; --a2ui-label-font-size: 15px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--dasar); color: var(--k-teks); font: 500 16px/1.45 Figtree, sans-serif; -webkit-tap-highlight-color: transparent; overflow-wrap: anywhere; }
+#layar { padding: 8px 16px 32px; }
+a2ui-surface { display: block; }
+#kabar { position: fixed; inset: auto 16px 16px; margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--k-teks); color: var(--dasar); font-size: 14px; }
+#kabar[hidden] { display: none; }

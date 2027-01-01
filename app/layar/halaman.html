@@ -1,0 +1,58 @@
+<!doctype html><html lang="@BAHASA@"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Layar</title><style>@HURUF@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { font: 500 16px/1.45 Figtree, sans-serif; color: #eae8ef; background: @WARNA@; -webkit-tap-highlight-color: transparent; overflow-wrap: anywhere; user-select: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+input, textarea { user-select: text; }
+.ikon { font-family: Ikon; font-weight: 400; font-style: normal; font-size: 24px; line-height: 1; display: inline-block; white-space: nowrap; direction: ltr; font-feature-settings: 'liga'; }
+</style><script>
+(() => {
+  const P = @ISI@, kirim = o => window.Aplikasi.kirim(JSON.stringify(o)), menunggu = new Map(), galat = [];
+  let nomor = 0, terakhir = JSON.stringify(P.data);
+  delete window.RTCPeerConnection; delete window.webkitRTCPeerConnection;
+  const lapor = e => { const s = String(e?.message ?? e).slice(0, 500) + (e?.stack ? ' ' + String(e.stack).split('\n').slice(1, 3).join(' ').trim().slice(0, 200) : ''); if (galat.length < 12 && !galat.includes(s)) galat.push(s); };
+  addEventListener('error', e => lapor(e.error ?? e.message ?? 'sumber tidak dimuat'), true);
+  addEventListener('unhandledrejection', e => lapor(e.reason));
+  addEventListener('securitypolicyviolation', e => lapor('Diblokir: ' + e.violatedDirective + ' ' + e.blockedURI + '. Layar tidak punya jaringan.'));
+  const minta = apa => new Promise((ya, tidak) => { menunggu.set(++nomor, {ya, tidak}); kirim({t: 'panggil', id: nomor, ...apa}); });
+  const simpan = () => { if (P.periksa) return; const s = JSON.stringify(layar.data); if (s === terakhir) return; terakhir = s; kirim({t: 'simpan', data: JSON.parse(s)}); };
+  window.layar = {
+    data: P.data, bahasa: P.bahasa, simpan,
+    hp: () => minta({apa: 'hp'}),
+    alat: (alat, masukan = null) => minta({apa: 'alat', alat, masukan}),
+    tanya: (pesan, rincian = {}) => { if (!P.periksa) kirim({t: 'aksi', nama: 'tanya', pesan: String(pesan), rincian}); },
+    buka: ke => { if (!P.periksa) kirim({t: 'tautan', ke: String(ke)}); },
+    tiap(detik, kerja) {
+      let sibuk = false;
+      const tik = async () => { if (sibuk || document.hidden) return; sibuk = true; try { await kerja(); } catch (e) { lapor(e); } finally { sibuk = false; } };
+      tik(); const j = setInterval(tik, Math.max(1, detik) * 1000);
+      return () => clearInterval(j);
+    },
+    hasil(id, r) { const m = menunggu.get(id); menunggu.delete(id); if (r.galat !== undefined) m?.tidak(new Error(r.galat)); else m?.ya(r.nilai); },
+  };
+  setInterval(simpan, 1500);
+  addEventListener('visibilitychange', () => { if (document.hidden) simpan(); });
+  addEventListener('pagehide', simpan);
+  addEventListener('load', async () => {
+    kirim({t: 'siap'});
+    if (!P.periksa) return;
+    const mulai = Date.now(), tidur = n => new Promise(r => setTimeout(r, n));
+    await tidur(1200);
+    while (menunggu.size && Date.now() - mulai < 15000) await tidur(200);
+    await tidur(500);
+    const catatan = [], L = innerWidth, e = document.scrollingElement;
+    if (e.scrollWidth > L + 1) catatan.push(`Isinya lebih lebar dari layar: ${e.scrollWidth} dari ${L} piksel.`);
+    const sempit = [...document.querySelectorAll('button, a, input, select, [onclick]')].filter(x => { const r = x.getBoundingClientRect(); return r.width && r.height && (r.width < 40 || r.height < 40) && !['checkbox', 'radio', 'range'].includes(x.type); });
+    if (sempit.length) catatan.push(`${sempit.length} sasaran sentuh lebih kecil dari 40 piksel, misalnya ${sempit[0].outerHTML.slice(0, 90)}`);
+    const bisu = [...document.querySelectorAll('button')].filter(x => !x.getAttribute('aria-label') && !x.innerText.replace(/\s/g, '') || x.children.length === 1 && x.firstElementChild.classList.contains('ikon') && !x.getAttribute('aria-label'));
+    if (bisu.length) catatan.push(`${bisu.length} tombol berisi ikon saja tanpa aria-label.`);
+    if (menunggu.size) catatan.push('Sebagian layar.alat atau layar.hp belum selesai dalam 15 detik.');
+    kirim({t: 'diperiksa', galat, catatan, tinggi: e.scrollHeight, layar: innerHeight, teks: document.body.innerText.replace(/\s+/g, ' ').trim().slice(0, 1500)});
+  });
+})();
+</script></head><body>
+@HALAMAN@
+</body></html>

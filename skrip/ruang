@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Masuk ke ruang Voriella di HP lewat adb, untuk melihat apa yang dikerjakannya.
+
+  skrip/ruang              terminal di dalam ruangnya (keluar: exit)
+  skrip/ruang ikuti        percakapan yang sedang berjalan: perintah, hasil, dan jawabannya
+  skrip/ruang -c 'docker ps'   satu perintah
+
+Di HP harus diizinkan dulu: tombol buku, Izinkan pantauan lewat adb. Lebih dari satu HP: ADB_SERIAL=<nomor>.
+"""
+import os, re, select, shutil, signal, socket, struct, subprocess, sys, termios, threading, time, tty
+
+ADB = ["adb"] + (["-s", os.environ["ADB_SERIAL"]] if os.environ.get("ADB_SERIAL") else [])
+
+IKUTI = r'''
+import glob, json, os, time
+def isi(x):
+    if isinstance(x, str): return x
+    return "\n".join(b.get("text", "") for b in x or [] if isinstance(b, dict) and b.get("type") == "text")
+def potong(s, n=1500):
+    return s if len(s) <= n else s[:n] + "\n... (%d huruf lagi)" % (len(s) - n)
+def tampil(l):
+    try: o = json.loads(l)
+    except ValueError: return
+    m = o.get("message")
+    if not isinstance(m, dict): return
+    r, c = m.get("role"), m.get("content")
+    if r == "user": print("\n\033[1;33mPENGGUNA\033[0m", potong(isi(c)))
+    elif r == "toolResult": print("\033[31mGAGAL\033[0m" if m.get("isError") else "\033[2mHASIL\033[0m", potong(isi(c)))
+    elif r == "assistant":
+        for b in c or []:
+            if b.get("type") == "text" and b["text"].strip(): print("\n\033[1;36mVORIELLA\033[0m", b["text"])
+            elif b.get("type") == "toolCall":
+                a = b.get("arguments") or {}
+                print("\n\033[1;32mMENJALANKAN\033[0m", b.get("name"), potong(a["command"] if set(a) <= {"command", "timeout"} and "command" in a else json.dumps(a, ensure_ascii=False)))
+        if m.get("errorMessage"): print("\033[31mMODEL\033[0m", m["errorMessage"])
+nama, f, sisa = None, None, ""
+while True:
+    semua = glob.glob("/voriella/percakapan/**/*.jsonl", recursive=True)
+    baru = max(semua, key=os.path.getmtime) if semua else None
+    if baru != nama:
+        nama, f, sisa = baru, open(baru, errors="replace"), ""
+        print("\033[2m== %s ==\033[0m" % os.path.basename(baru))
+    if f:
+        sisa += f.read()
+        *utuh, sisa = sisa.split("\n")
+        for l in utuh: tampil(l)
+    time.sleep(1)
+'''
+
+
+def buka():
+    p = subprocess.run(ADB + ["shell", "content call --uri content://id.voriella.voriella.pantau --method buka"], capture_output=True, text=True, timeout=60)
+    s = p.stdout + p.stderr
+    if g := re.search(r"galat=(.*?)}\]", s, re.S):
+        sys.exit(g[1])
+    port, token = re.search(r"port=(\d+)", s), re.search(r"token=([^,}\s]+)", s)
+    if not port or not token:
+        sys.exit("Voriella tidak menjawab: " + s.strip()[-300:])
+    return port[1], token[1]
+
+
+def utama():
+    arg = sys.argv[1:]
+    if arg and arg[0] in ("-h", "--help") or arg and arg[0] not in ("ikuti", "-c") or arg[:1] == ["-c"] and len(arg) != 2:
+        sys.exit(__doc__)
+    layar = not arg and sys.stdin.isatty()
+    port, token = buka()
+    sini = subprocess.run(ADB + ["forward", "tcp:0", "tcp:" + port], capture_output=True, text=True, check=True).stdout.strip()
+    lama = None
+    try:
+        s = socket.create_connection(("127.0.0.1", int(sini)), 5)
+        s.settimeout(None)
+        besar = shutil.get_terminal_size()
+        program = ["shell"] if not arg else ["langsung", "/usr/bin/python3", "-I", "-u", "-c", IKUTI] if arg[0] == "ikuti" else ["langsung", "/bin/bash", "-c", arg[1]]
+        minta = "\0".join([token, "jalan", "1" if layar else "0", str(besar.columns), str(besar.lines), "root", "/voriella"] + program).encode()
+        s.sendall(struct.pack("<I", len(minta)) + minta)
+        kunci = threading.Lock()
+
+        def kirim(jenis, b=b""):
+            with kunci:
+                s.sendall(struct.pack("<BI", jenis, len(b)) + b)
+
+        def tahan():  # selama dipantau ruangnya tidak dipadamkan
+            while True:
+                time.sleep(60)
+                subprocess.run(ADB + ["shell", "content call --uri content://id.voriella.voriella.pantau --method buka"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+        threading.Thread(target=tahan, daemon=True).start()
+        if layar:
+            lama = termios.tcgetattr(0)
+            tty.setraw(0)
+            signal.signal(signal.SIGWINCH, lambda *_: kirim(2, struct.pack("<HH", *shutil.get_terminal_size())))
+        if arg:
+            kirim(1)
+        masuk, sisa = not arg, b""
+        while True:
+            siap = select.select([s] + ([0] if masuk else []), [], [])[0]
+            if 0 in siap:
+                b = os.read(0, 32768)
+                kirim(0, b) if b else kirim(1)
+                masuk = bool(b)
+            if s in siap:
+                b = s.recv(65536)
+                if not b:
+                    return 1
+                sisa += b
+                while len(sisa) >= 5 and len(sisa) >= 5 + (n := struct.unpack("<I", sisa[1:5])[0]):
+                    jenis, isi, sisa = sisa[0], sisa[5:5 + n], sisa[5 + n:]
+                    if jenis == 3:
+                        return isi[0] if isi else 1
+                    os.write(1 if jenis == 1 else 2, isi)
+    except KeyboardInterrupt:
+        return 130
+    finally:
+        if lama:
+            termios.tcsetattr(0, termios.TCSADRAIN, lama)
+        subprocess.run(ADB + ["forward", "--remove", "tcp:" + sini], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # supaya jalur adb-nya tetap dibereskan
+sys.exit(utama())

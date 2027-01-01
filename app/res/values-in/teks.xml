@@ -1,0 +1,8 @@
+<resources>
+    <string name="batal">Batal</string>
+    <string name="tangan">Voriella membaca layar, mengetuk, menggulir, dan mengetik di aplikasi lain untuk mengerjakan permintaanmu. Aplikasi bank, dompet digital, sandi, dan setelan tidak disentuh. Mati sendiri sesudah tugas selesai.</string>
+    <string name="widget_kecil">Voriella, kecil</string>
+    <string name="widget_panjang">Voriella, panjang</string>
+    <string name="widget_lebar">Voriella, lebar</string>
+    <string name="widget_besar">Voriella, besar</string>
+</resources>

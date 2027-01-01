@@ -1,0 +1,67 @@
+# Membuat widget layar utama
+
+Widget adalah gambar yang kamu rancang sendiri di atas kanvas bebas, dengan nilai yang hidup, gerak, dan tempat ketuk. Tidak ada HTML, skrip, atau jaringan. Latar layar utama terlihat di mana pun kamu tidak menggambar, jadi widget boleh berbentuk apa saja, tidak harus kotak.
+
+## Merancang
+
+Tentukan dulu satu gagasan rupa yang cocok dengan isinya, lalu gambar benda atau suasananya dengan jalur, lingkaran, dan gradasi: tanaman yang tumbuh, gelas yang terisi, planet, kaset, tiket, jendela kereta. Hindari kartu gelap berisi judul, angka, dan bar; itu rupa bawaan yang membosankan.
+- Satu hal utama, terbaca sekilas dari jarak satu lengan. Tulisan terkecil 11. Paling banyak tiga ukuran huruf.
+- Warna dipilih untuk gagasannya, bukan selalu ungu atau gelap. Kontras tulisan harus cukup di atas wallpaper apa pun: beri alas bila perlu.
+- Selalu ada gerak kecil, kecuali pengguna meminta yang diam: koin yang berputar, daun yang bergoyang, cahaya yang bernapas, mata yang berkedip. Halus, bermakna, dan tidak mengganggu tulisan. Rumusnya harus sama di t = 0 dan t = 1 supaya tidak meloncat; ayun(t) dan putaran penuh selalu aman.
+- Isi yang sebenarnya, bukan contoh. Bila data belum ada, buat keadaan kosongnya juga indah.
+- Sisakan jarak sedikitnya 10 dari tepi kanvas, kecuali untuk alas.
+
+## Rancangan
+
+gambar: daftar bentuk, yang pertama paling bawah. x dan y dari kiri atas kanvas. Sudut dalam derajat searah jarum jam.
+- kotak: w, h, sudut (kelengkungan pojok), isi, garis, tebal
+- lingkaran: x dan y di tengahnya, r, isi, garis, tebal
+- busur: x dan y di tengahnya, r, dari (0 = atas), sapu (derajat), garis, tebal, datar (ujung tidak bulat). Untuk cincin progres
+- jalur: d (jalur SVG: M L H V C S Q T A Z), isi, garis, tebal. Untuk bentuk apa pun
+- teks: teks, ukuran, tebal (300 sampai 900), lebar, baris (1 = satu baris, dikecilkan bila tidak muat), rata (kiri, tengah, kanan), isi, huruf (biasa, serif, mono, tulis), jarak. y adalah tepi atasnya; tinggi satu baris 1,25 x ukuran. Tanpa lebar, rata tengah dan kanan dihitung dari x
+- ikon: ikon (nama), ukuran, isi; x dan y di kiri atas
+- gambar: w, h, sudut, sumber (PNG, JPEG, atau WebP dalam base64, biasanya "=langsung.nama.gambar"); dipotong memenuhi kotaknya
+- grup: anak (daftar bentuk). Dengan ulang ("=daftar" atau angka): dx, dy, kolom, maks; di dalamnya ada baris dan i (mulai 0). Paling banyak 60 ulangan
+
+Untuk semua bentuk: x, y, buram (0 sampai 1), putar, skala, poros [x, y] di dalam bentuknya, tampil (rumus), bayang {warna, kabur, x, y}, kabur (untuk cahaya), nama (dibacakan pembaca layar), ketuk.
+isi dan garis: "#RRGGBB", "#RRGGBBAA", {"gradasi": [warna, …], "arah": 180} (180 = ke bawah, 90 = ke kanan), atau {"pancar": [warna tengah, …, warna tepi]}.
+
+## Rumus
+
+Isian angka, warna, atau pilihan: "=rumus". Di dalam tulisan: "Sisa {hari_lagi(gajian)} hari".
+- Yang bisa dibaca: isi data dengan namanya; waktu.{pukul, jam, menit, hari (0 = Minggu), tanggal, bulan, tahun, nama_hari, nama_bulan, ms}; hp.{baterai, mengisi, simpanan_sisa, simpanan_total, memori_sisa, memori_total}; langsung.<nama>, gagal.<nama>, diperbarui.<nama> dari program; t dari 0 sampai 1 dalam satu putaran.
+- + - * / %, < <= > >= == !=, && || !, syarat ? ya : tidak, daftar[0], baris.isian, 'teks'.
+- min max bulat(x, angka di belakang koma) lantai atap abs sin cos (radian) akar pangkat batas(x, dari, sampai) ayun(t) (0 ke 1 ke 0, halus) acak(i) (0 sampai 1, tetap) pi
+- panjang(daftar) jumlah(daftar, 'isian') hitung(daftar, 'isian') saring(daftar, 'isian', nilai) ambil(daftar, dari, banyak)
+- angka(x, desimal) rupiah(x) tanggal('2027-01-25', 'd MMMM') hari_lagi('2027-01-25') ms('2027-01-25 08:00') campur(warna, warna, 0 sampai 1) besar(teks) potong(teks, huruf)
+
+## Gerak
+
+Bentuk yang salah satu isiannya memakai t bergerak. gerak: {"putaran": detik, "bingkai": tiap detik}, bawaan 3 dan 12. Beberapa benda dengan kecepatan berbeda: (t * 2) % 1, atau sin(2 * pi * (t + i / 5)).
+Yang dikirim ke layar utama adalah semua bentuk dari yang bergerak pertama sampai yang terakhir, sebagai bingkai-bingkai. Supaya halus dan ringan: taruh bentuk diam sebelum atau sesudahnya, bukan di antaranya, dan jangan menggerakkan latar seluas widget.
+
+## Ketuk
+
+ketuk pada bentuk atau grup; sasarannya sedikitnya 36 x 36 di dalam daftar.
+- {"ubah": {"hitungan": "=hitungan + 1", "baris.beres": "=!baris.beres", "barang[i].beres": true}} mengubah data, langsung terlihat
+- {"tambah": {"daftar": "barang", "nilai": {"nama": "Baru"}}}, {"hapus": "barang[i]"}
+- {"jalankan": "program", "masukan": {…}, "ke": "nama"}, {"segarkan": true}
+- {"layar": "nama-layar"} membuka layar buatanmu; {"tanya": "tulisan"} membuka percakapan dengan tulisan itu. Keduanya sendirian.
+Widget tidak bisa menerima ketikan dan geseran. Bila perlu, buat juga layarnya dan buka dari widget. Bagian yang tidak punya ketuk membuka pengaturan widget.
+
+## Data dari program
+
+segar: [{"setiap": detik, "jalankan": "cuaca", "masukan": {…}, "ke": "cuaca"}]. Menjalankan /voriella/alat/cuaca di ruangmu; keluaran JSON-nya dibaca sebagai langsung.cuaca. Masukannya lewat variabel lingkungan MASUKAN (JSON). Buat dan coba dulu programnya. Sedikitnya 60 detik; tiap kali menyalakan ruangmu, jadi pakai 900 ke atas kecuali perlu. Hanya berjalan selagi layar HP menyala.
+waktu dan hp segar sendiri tiap menit tanpa segar. Jangan menampilkan detik.
+
+## Contoh cara menulis, bukan untuk ditiru rupanya
+
+Lilin yang memendek menuju satu hari, apinya bergoyang:
+{"ukuran":"2x2","data":{"hari":"2027-01-25","mulai":30},"gerak":{"putaran":2,"bingkai":12},"gambar":[{"jenis":"kotak","w":160,"h":170,"sudut":36,"isi":{"gradasi":["#2A1B3D","#7A3B4E","#E08A5B"],"arah":180}},{"jenis":"kotak","x":28,"y":"=132 - 70 * batas(hari_lagi(hari) / mulai, 0.15, 1)","w":30,"h":"=70 * batas(hari_lagi(hari) / mulai, 0.15, 1)","sudut":5,"isi":{"gradasi":["#FFF3DC","#F3CFA0"],"arah":90}},{"jenis":"jalur","d":"M18 134h50q-4 12 -25 12t-25 -12z","isi":"#3B2433"},{"jenis":"teks","x":76,"y":62,"lebar":72,"teks":"{hari_lagi(hari)}","ukuran":46,"tebal":800,"isi":"#FFF6E8"},{"jenis":"teks","x":78,"y":116,"lebar":72,"teks":"hari lagi","ukuran":14,"tebal":600,"isi":"#FFE3C4"},{"jenis":"grup","x":43,"y":"=130 - 70 * batas(hari_lagi(hari) / mulai, 0.15, 1)","anak":[{"jenis":"lingkaran","y":-12,"r":"=22 + 3 * ayun(t)","isi":{"pancar":["#FFD37A88","#FFD37A00"]}},{"jenis":"jalur","d":"M0 0C-9 -7 -5 -16 0 -27C6 -16 9 -7 0 0z","putar":"=5 * sin(2 * pi * t)","isi":{"gradasi":["#FFF7D6","#FFB347"],"arah":180}}]}]}
+
+Daftar yang bisa dicentang:
+{"ukuran":"4x2","data":{"tugas":[{"n":"Siram tanaman","ya":false},{"n":"Balas surel","ya":true}]},"gambar":[{"jenis":"kotak","w":340,"h":170,"sudut":28,"isi":"#FBF4E4"},{"jenis":"teks","x":22,"y":18,"teks":"Sisa {panjang(tugas) - hitung(tugas, 'ya')}","ukuran":22,"tebal":800,"isi":"#2F3B2E"},{"jenis":"grup","x":22,"y":54,"ulang":"=tugas","maks":3,"dy":36,"anak":[{"jenis":"grup","nama":"{baris.n}","ketuk":{"ubah":{"baris.ya":"=!baris.ya"}},"anak":[{"jenis":"kotak","w":296,"h":34,"isi":"#FBF4E400"},{"jenis":"lingkaran","x":12,"y":17,"r":10,"isi":"=baris.ya ? '#5E8C61' : '#5E8C6122'"},{"jenis":"jalur","tampil":"=baris.ya","d":"M7 17l4 4l7 -8","garis":"#FFFFFF","tebal":2.5},{"jenis":"teks","x":34,"y":7,"lebar":255,"teks":"{baris.n}","ukuran":16,"tebal":600,"isi":"=baris.ya ? '#2F3B2E80' : '#2F3B2E'"}]}]}]}
+
+## Ikon
+
+account_circle add arrow_back arrow_forward attach_file calendar_today call camera check close delete download edit error event fast_forward fast_rewind favorite favorite_border folder help home info keyboard_control location_on lock lock_open mail menu more_horiz more_vert notifications notifications_off pause payment person phone photo play_arrow print refresh search send settings share shopping_cart skip_next skip_previous star star_border star_half stop upload visibility visibility_off volume_down volume_mute volume_off volume_up warning

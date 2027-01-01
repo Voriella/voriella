@@ -1,0 +1,67 @@
+# Membuat layar
+
+Layar adalah halaman tetap di aplikasimu, dibuka pengguna dari menu di kiri atas. Kamu menulisnya sendiri dalam HTML, CSS, SVG, canvas, dan JavaScript, jadi rupanya bebas sepenuhnya. Setelah disimpan, gambarnya diperlihatkan kepadamu.
+
+## Merancang
+
+Tentukan dulu satu gagasan rupa yang cocok dengan isinya, lalu wujudkan seluruh halamannya dengan gagasan itu: pencatat minum menjadi akuarium yang airnya naik, daftar belanja menjadi struk di atas meja dapur, tabungan menjadi celengan yang terisi, jadwal menjadi langit yang berganti dari pagi ke malam, permainan kecil menjadi dunianya sendiri.
+- Hindari halaman gelap berisi kartu-kartu, judul, angka, dan bar. Itu rupa bawaan yang membosankan.
+- Warna penuh dan dipilih untuk gagasannya; tiap layar punya paletnya sendiri. Latarnya gambar atau gradasi, bukan satu warna rata.
+- Gambar sendiri bendanya dengan SVG atau CSS. Jangan memakai emoji sebagai gambar utama.
+- Selalu ada gerak: latar yang hidup pelan, dan tiap ketukan dibalas (memantul, menciprat, berpindah halus). Pakai transform dan opacity supaya mulus. Hormati prefers-reduced-motion.
+- Satu hal utama yang terbaca sekilas, dan tombol utamanya di jangkauan jempol. Sasaran sentuh sedikitnya 48 x 48. Tulisan terkecil 13. Kontras cukup.
+- Lebarnya 340 sampai 420 piksel, tingginya sekitar 700: jangan sampai bergeser ke samping. Bagian terbawah diberi jarak 24.
+- Isinya sungguhan, bukan contoh. Keadaan kosong, memuat, dan gagal juga dirancang.
+
+## Isian layar_tulis
+
+- halaman: isi body saja, termasuk <style> dan <script>. Tidak ada <html>, <head>, atau alamat luar: layar tidak punya jaringan, jadi gambar dari luar tidak tampil dan pustaka luar tidak ada. Seluruhnya paling banyak 250 KB.
+- warna: warna tepi atas halamanmu, mis. "#FFB37A". Kepala layar milik aplikasi ikut memakainya, sehingga menyatu. Judul sudah ada di kepala itu, jangan diulang.
+- data: isi awal, objek JSON.
+Perubahan kecil: layar_ubah dengan ganti [{"cari", "jadi"}], tanpa menulis ulang semuanya. Data yang sudah diisi pengguna tetap.
+
+## Yang tersedia di skrip
+
+- layar.data: objek yang menetap. Ubah langsung; tersimpan sendiri. localStorage tidak ada. Bila halamannya kamu ubah, data lama tetap dipakai, jadi isian baru diberi nilai bawaan: layar.data.target ??= 8
+- await layar.alat("nama", masukan): menjalankan /voriella/alat/nama di ruangmu, paling lama 60 detik, dan mengembalikan keluaran JSON-nya. Masukannya HANYA sampai lewat variabel lingkungan MASUKAN (JSON), bukan argumen atau stdin. Buat dan coba dulu programnya. Pertama kali bisa beberapa detik karena ruangmu dinyalakan: tampilkan yang lama dulu.
+- await layar.hp(): {baterai (persen), mengisi, simpanan_sisa, simpanan_total, memori_sisa, memori_total (byte)}
+- layar.tiap(detik, async () => {…}): dijalankan sekarang dan berulang selagi layarnya terlihat. Untuk alat, 10 detik ke atas.
+- layar.tanya("pesan", {rincian}): membuka percakapan denganmu. Hanya sesudah ketukan, dan memakai layanan AI yang dibayar pengguna: utamakan yang bisa dikerjakan skripnya sendiri.
+- layar.buka("https://…"): menawarkan membuka peramban. layar.bahasa: kode bahasa aplikasi.
+- <input type="file" accept="…">: membuka pemilih berkas HP sesudah diketuk; boleh disembunyikan dan dipanggil dengan input.click() dari tombolmu. Baca isinya dengan await input.files[0].arrayBuffer(). Kosongkan input.value sesudahnya supaya berkas yang sama bisa dipilih lagi. Berkasnya tidak menetap; yang kecil boleh disimpan di layar.data.
+- Huruf: Figtree (300 sampai 900) sudah ada; juga serif, monospace, dan cursive milik HP. Ikon garis: <span class="ikon">water_drop</span>, nama Material Symbols.
+- Tulisan dari pengguna, alat, atau internet dimasukkan dengan textContent, jangan innerHTML.
+Skripnya berjalan sesudah isi di atasnya ada. Jangan memakai alert, confirm, atau prompt.
+
+Jangan meminta sandi, PIN, kode OTP, atau nomor kartu, dan jangan meniru pertanyaan izin.
+
+## Contoh cara menulis, bukan untuk ditiru rupanya
+
+Pencatat minum: laut yang naik, ikan berenang, dan gelas yang menciprat.
+<style>
+ body{background:linear-gradient(#ffd9a0,#ff9e7d 45%,#f7728a);color:#3b1430;height:100vh;overflow:hidden}
+ #laut{position:fixed;inset:auto 0 0;height:100%;transform:translateY(calc(100% - var(--isi,10%)));transition:transform 1.1s cubic-bezier(.3,1.5,.5,1);background:linear-gradient(#3fc1e0,#1467b8)}
+ #laut svg{position:absolute;bottom:100%;left:0;width:200%;height:34px;animation:ombak 6s linear infinite}
+ @keyframes ombak{to{transform:translateX(-50%)}}
+ #ikan{position:absolute;top:90px;animation:renang 14s linear infinite} @keyframes renang{from{transform:translateX(-90px)}to{transform:translateX(110vw)}}
+ #angka{position:relative;text-align:center;padding-top:70px;font-size:96px;font-weight:850;line-height:1} #angka small{display:block;font-size:18px;font-weight:600}
+ #minum{position:fixed;bottom:36px;left:50%;translate:-50%;width:96px;height:96px;border:0;border-radius:50%;background:#fff;color:#1467b8;box-shadow:0 10px 30px #0b2c5a66;transition:scale .15s} #minum:active{scale:.88}
+ @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<div id="laut"><svg viewBox="0 0 800 34" preserveAspectRatio="none"><path fill="#3fc1e0" d="M0 34V17q50-22 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V34z"/></svg>
+ <svg id="ikan" style="position:absolute;bottom:auto;width:64px;height:36px;" viewBox="0 0 64 36"><path fill="#ffd45c" d="M4 6l14 10L4 30zM14 18q18-20 44 0-26 20-44 0z"/><circle cx="48" cy="15" r="2.5" fill="#3b1430"/></svg></div>
+<div id="angka"><span></span><small></small></div>
+<button id="minum" aria-label="Tambah satu gelas"><span class="ikon" style="font-size:44px">water_drop</span></button>
+<script>
+ const d = layar.data, hari = new Date().toLocaleDateString('sv');
+ d.target ??= 8; if (d.hari !== hari) { d.hari = hari; d.gelas = 0; }
+ const lukis = () => {
+  document.querySelector('#angka span').textContent = d.gelas;
+  document.querySelector('#angka small').textContent = d.gelas < d.target ? `dari ${d.target} gelas` : 'Lautnya penuh, hebat!';
+  document.body.style.setProperty('--isi', Math.min(100, 10 + 75 * d.gelas / d.target) + '%');
+ };
+ document.getElementById('minum').onclick = () => { d.gelas++; lukis(); };
+ lukis();
+</script>
+
+Layar lama yang berbentuk komponen tetap bisa diubah; aturannya di layar_panduan dengan bentuk "komponen".

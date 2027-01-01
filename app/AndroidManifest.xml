@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="id.voriella.voriella" android:versionCode="36" android:versionName="0.8.4">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Jadwal bangunnya bertahan bila HP dinyalakan ulang. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <!-- Hanya selagi aplikasinya di depan: tanpa ACCESS_BACKGROUND_LOCATION. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Karakternya di atas aplikasi lain (Kawan), bila pengguna mengizinkannya. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+    <!-- usesCleartextTraffic: model di server rumah boleh lewat http; AsistenOtak.wrong menolak http ke luar jaringan sendiri.
+         extractNativeLibs: Android hanya menjalankan program dari folder pustaka. -->
+    <application android:allowBackup="false" android:label="Voriella" android:icon="@drawable/ikon" android:supportsRtl="true" android:extractNativeLibs="true"
+        android:usesCleartextTraffic="true" android:theme="@style/Galaksi">
+        <activity android:name=".AsistenActivity" android:exported="true" android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize|stateHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Tugas tersendiri, supaya yang terlihat di belakangnya tetap aplikasi yang sedang dipakai. -->
+        <activity android:name=".SahutActivity" android:exported="false" android:launchMode="singleTask" android:taskAffinity="id.voriella.voriella.sahut" android:excludeFromRecents="true" android:theme="@style/Sahut"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize|stateHidden" />
+        <activity android:name=".LayarActivity" android:exported="false" android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize|stateHidden" />
+        <activity android:name=".DaftarActivity" android:exported="false" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".CatatanActivity" android:exported="false" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".DockerActivity" android:exported="false" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".TentangActivity" android:exported="false" android:launchMode="singleTop" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".WidgetActivity" android:exported="false" android:launchMode="singleTop" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
+        <!-- Widget layar utama, isinya rancangan Voriella. Empat ukuran, satu mesin. -->
+        <receiver android:name=".Widget$Kecil" android:exported="false" android:label="@string/widget_kecil">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_kecil" />
+        </receiver>
+        <receiver android:name=".Widget$Panjang" android:exported="false" android:label="@string/widget_panjang">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_panjang" />
+        </receiver>
+        <receiver android:name=".Widget$Lebar" android:exported="false" android:label="@string/widget_lebar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_lebar" />
+        </receiver>
+        <receiver android:name=".Widget$Besar" android:exported="false" android:label="@string/widget_besar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_besar" />
+        </receiver>
+        <receiver android:name=".Widget$Ketuk" android:exported="false" />
+        <service android:name=".AsistenJadwal" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- Asisten bawaan HP, bila pengguna memilihnya. -->
+        <service android:name=".Panggilan" android:exported="true" android:label="Voriella" android:permission="android.permission.BIND_VOICE_INTERACTION">
+            <meta-data android:name="android.voice_interaction" android:resource="@xml/panggilan" />
+            <intent-filter>
+                <action android:name="android.service.voice.VoiceInteractionService" />
+            </intent-filter>
+        </service>
+        <service android:name=".PanggilanSesi" android:exported="true" android:permission="android.permission.BIND_VOICE_INTERACTION" />
+        <service android:name=".PanggilanTulis" android:exported="true" android:label="Voriella">
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+        <!-- Kendalikan HP: tidak ada di sistem sampai pengguna memintanya (Tangan.open). -->
+        <service android:name=".Tangan" android:enabled="false" android:exported="true" android:label="Voriella" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/tangan" />
+        </service>
+        <!-- DUMP hanya dipegang adb dan sistem; Pantau memeriksanya lagi. -->
+        <provider android:name=".Pantau" android:authorities="id.voriella.voriella.pantau" android:exported="true" android:permission="android.permission.DUMP" />
+    </application>
+</manifest>

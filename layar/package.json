@@ -1,0 +1,8 @@
+{
+  "name": "voriella-layar",
+  "private": true,
+  "type": "module",
+  "description": "Penggambar layar buatan Voriella (A2UI v1.0), jadi satu berkas HTML di APK",
+  "dependencies": {"@a2ui/lit": "0.15.0", "@a2ui/markdown-it": "0.2.2", "@a2ui/web_core": "0.15.0", "lit": "3.3.3", "zod": "3.25.76"},
+  "devDependencies": {"vite": "7.1.12"}
+}

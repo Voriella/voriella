@@ -1,0 +1,11 @@
+bangun/apk/
+bangun/k/
+bangun/rekaman/
+bangun/suara/
+dist/
+layar/node_modules/
+bangun/layar/
+bangun/*.txt
+bangun/uji.log
+/dok/*.md
+/desain/

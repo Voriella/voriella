@@ -1,0 +1,8 @@
+<resources>
+    <string name="batal">Cancel</string>
+    <string name="tangan">Voriella reads the screen, taps, scrolls, and types in other apps to do what you ask. Banking apps, wallets, passwords, and settings are off limits. It turns itself off when the task is done.</string>
+    <string name="widget_kecil">Voriella, small</string>
+    <string name="widget_panjang">Voriella, long</string>
+    <string name="widget_lebar">Voriella, wide</string>
+    <string name="widget_besar">Voriella, large</string>
+</resources>
