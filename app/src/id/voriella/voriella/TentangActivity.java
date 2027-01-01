@@ -167,6 +167,19 @@ public final class TentangActivity extends Dasar {
                     }).show();
         }), R.drawable.asisten_rupa, look.accent));
 
+        boolean charge = mine && IsiDayaActivity.on(this), lock = IsiDayaActivity.locked(this);
+        put(look.lead(look.toggle(Kata.t("Animasi isi daya"), !mine ? Kata.t("Perlu menjadi asisten bawaan HP") : Kata.t("Muncul sebentar saat charger dicolok"), charge, v -> {
+            if (!mine) Panggilan.settings(this);
+            else {
+                IsiDayaActivity.set(this, !charge, lock);
+                draw();
+            }
+        }), R.drawable.asisten_daya, look.gold));
+        if (charge) put(look.lead(look.toggle(Kata.t("Juga di layar kunci"), Kata.t("Menutup animasi bawaan HP, termasuk pilihan mode isi dayanya"), lock, v -> {
+            IsiDayaActivity.set(this, true, !lock);
+            draw();
+        }), R.drawable.asisten_hp, look.text2));
+
         group(Kata.t("Kebiasaan"));
         put(look.row(R.drawable.asisten_otak, look.accent, Kata.t("Layanan AI"), AsistenSetelan.ready(this) ? (AsistenSetelan.chatgpt(this) ? "ChatGPT, " : "") + AsistenSetelan.model(this) : Kata.t("Belum dipilih"), next(), v -> service()));
         String tongue = Bahasa.chosen(this);

@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.hardware.display.DisplayManager;
 import android.media.AudioFormat;
 import android.media.AudioRecord;
 import android.media.AudioTrack;
@@ -48,9 +49,43 @@ public final class Panggilan extends VoiceInteractionService {
         @Override
         public void onReceive(Context c, Intent i) {
             note(i.getAction().substring(i.getAction().lastIndexOf('.') + 1));
+            if (Intent.ACTION_POWER_CONNECTED.equals(i.getAction())) plugged(true);
+            if (Intent.ACTION_POWER_DISCONNECTED.equals(i.getAction())) plugged(false);
             again();
         }
     };
+
+    /** Saat layar mati, kabar charger antre sampai layar selesai menyala. Perubahan layarnya sendiri sampai lebih dulu. */
+    private final DisplayManager.DisplayListener wakes = new DisplayManager.DisplayListener() {
+        @Override
+        public void onDisplayAdded(int id) {
+        }
+
+        @Override
+        public void onDisplayRemoved(int id) {
+        }
+
+        @Override
+        public void onDisplayChanged(int id) {
+            if (Boolean.FALSE.equals(plug)) plugged(wired());
+        }
+    };
+
+    private boolean wired() {
+        Intent i = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        return i != null && i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
+    }
+
+    private Boolean plug;
+
+    /** Yang pertama sampai yang membuka animasinya. Keadaan saat layanan baru hidup bukan colokan baru. */
+    private void plugged(boolean yes) {
+        boolean fresh = yes && plug != null && !plug;
+        plug = yes;
+        if (!fresh) return;
+        note("charger dicolok");
+        IsiDayaActivity.plugged(this);
+    }
 
     // ---- Setelan ----
 
@@ -107,6 +142,8 @@ public final class Panggilan extends VoiceInteractionService {
         f.addAction(Intent.ACTION_POWER_CONNECTED);
         f.addAction(Intent.ACTION_POWER_DISCONNECTED);
         registerReceiver(power, f);
+        plug = wired();
+        getSystemService(DisplayManager.class).registerDisplayListener(wakes, MAIN);
         friend = new Kawan(this, () -> {
             busy = true;
             AsistenActivity.hush = true;
@@ -136,6 +173,7 @@ public final class Panggilan extends VoiceInteractionService {
         self = null;
         MAIN.removeCallbacks(beat);
         unregisterReceiver(power);
+        getSystemService(DisplayManager.class).unregisterDisplayListener(wakes);
         deaf();
         friend.show(false, true);
         keep(false);
@@ -177,6 +215,7 @@ public final class Panggilan extends VoiceInteractionService {
                 busy = true;
                 answer(String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length)));
             });
+            if (args[0].equals("isi") && args.length > 1 && args[1].matches("\\d{1,3}")) MAIN.post(() -> IsiDayaActivity.open(this, Integer.parseInt(args[1])));
             if (args[0].equals("bunyi")) MAIN.post(() -> {
                 if (ear != null) return;
                 keep(awake == null);
