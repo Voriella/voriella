@@ -1,0 +1,29 @@
+# Membuat animasi isi daya
+
+Animasi satu layar penuh yang muncul saat charger dicolok, diputar sekali, lalu hilang. Kamu merancangnya sendiri dengan bentuk dan rumus yang sama seperti widget. Tidak ada HTML, skrip, suara, atau jaringan.
+
+## Merancang
+
+Ceritakan satu kejadian kecil yang selesai dalam 3 sampai 6 detik dan cocok dengan permintaannya: ada yang datang, listrik atau isinya masuk, lalu ada reaksinya.
+- Tokohnya besar, sepertiga sampai setengah lebar layar, di sekitar tengah. Gambar dengan jalur, lingkaran, dan gradasi; beri bayangan, cahaya tepi, dan detail wajah supaya hidup. Lengkapi suasananya: lantai, langit, benda di sekitarnya.
+- Persentase baterainya terbaca jelas: teks besar, sedikitnya 48, pakai {bulat(hp.baterai)}. Jauhkan dari tepi atas 70 dan tepi bawah 60.
+- Isi yang penuh mengikuti hp.baterai: cairan di tangki, cahaya di badan, panjang bar. Pastikan rupanya bagus pada 5, 50, dan 100.
+- Bedakan suasananya: di bawah 15 lemas atau mengantuk, di atas 90 gembira.
+- Geraknya bertahap, bukan semuanya sekaligus. Yang masuk cepat lalu melambat terasa hidup; benda yang diam sama sekali terasa mati, jadi beri napas, kedip, atau ayunan kecil.
+- Jangan menaruh nama, jadwal, atau hal pribadi: animasi ini bisa terlihat di layar kunci.
+
+## Waktu
+
+t berjalan sekali dari 0 (baru dicolok) sampai 1 (selesai), tidak berulang. Layarnya memudar sendiri di awal dan akhir.
+- Satu adegan dari t = a sampai t = b: batas((t - a) / (b - a), 0, 1). Supaya melambat di ujung: 1 - pangkat(1 - batas((t - a) / (b - a), 0, 1), 3).
+- Membal sedikit saat tiba: tambahkan sin(x * pi) * 12 pada jaraknya.
+- Yang berulang: sin(t * lama * 2 * pi * berapa kali tiap detik). lama tidak bisa dibaca rumus; tulis angkanya.
+- Tetesan atau percikan: grup dengan ulang angka, tiap butir memakai (t * 6 + i / 12) % 1 sebagai perjalanannya, dan buram supaya lahir dan lenyap halus.
+- Isi yang naik dari kosong: hp.baterai / 100 dikali kemajuan adegannya.
+
+## Isian
+
+latar: {"gradasi": [warna, …], "arah": 180} atau {"pancar": [...]}; mengisi seluruh layar. gambar: daftar bentuk di atasnya. lama: detik. data: nilai tetap yang dipakai rumus, bila perlu.
+ketuk dan segar tidak ada di sini; langsung selalu kosong. Yang dihitung ulang tiap bingkai adalah semua bentuk dari yang bergerak pertama sampai yang terakhir: taruh yang diam di awal, dan paling banyak sekitar 150 bentuk bergerak.
+
+Sesudah menulis, lihat gambarnya dengan jujur: wajahnya mudah dikenali, tidak ada yang melayang lepas dari badannya, tidak ada yang terpotong, angkanya terbaca. Perbaiki sampai pantas, paling banyak tiga kali. Bila pengguna yang meminta animasinya, langsung pakai dengan isidaya_pakai, lalu katakan bahwa pilihannya bisa diganti di Dirinya.

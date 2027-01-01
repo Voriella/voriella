@@ -215,7 +215,7 @@ public final class Panggilan extends VoiceInteractionService {
                 busy = true;
                 answer(String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length)));
             });
-            if (args[0].equals("isi") && args.length > 1 && args[1].matches("\\d{1,3}")) MAIN.post(() -> IsiDayaActivity.open(this, Integer.parseInt(args[1])));
+            if (args[0].equals("isi") && args.length > 1 && args[1].matches("\\d{1,3}")) MAIN.post(() -> IsiDayaActivity.open(this, Integer.parseInt(args[1]), args.length > 2 ? args[2] : null));
             if (args[0].equals("bunyi")) MAIN.post(() -> {
                 if (ear != null) return;
                 keep(awake == null);

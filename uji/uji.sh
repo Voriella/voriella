@@ -21,6 +21,8 @@ javac -d "$out/k" -cp "$out/k" app/src/id/voriella/voriella/AsistenPanggil.java 
 java -cp "$out/k" id.voriella.voriella.UjiPanggil
 javac -d "$out/k" -cp "$out/k:${JSON_JAR:-$out/json.jar}" app/src/id/voriella/voriella/Rumus.java app/src/id/voriella/voriella/Jalur.java app/src/id/voriella/voriella/WidgetRancangan.java uji/UjiWidget.java
 java -cp "$out/k:${JSON_JAR:-$out/json.jar}" id.voriella.voriella.UjiWidget
+javac -d "$out/k" -cp "$out/k:${JSON_JAR:-$out/json.jar}" app/src/id/voriella/voriella/IsiDayaRancangan.java uji/UjiIsiDaya.java
+java -cp "$out/k:${JSON_JAR:-$out/json.jar}" id.voriella.voriella.UjiIsiDaya
 javac -d "$out/k" -cp "$out/k:${JSON_JAR:-$out/json.jar}" app/src/id/voriella/voriella/LinuxRun.java app/src/id/voriella/voriella/AsistenPi.java uji/UjiUlang.java
 java -cp "$out/k:${JSON_JAR:-$out/json.jar}" id.voriella.voriella.UjiUlang
 javac -d "$out/k" -cp "$out/k" uji/UjiKata.java

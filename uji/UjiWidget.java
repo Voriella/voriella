@@ -62,6 +62,8 @@ public final class UjiWidget {
     public static void main(String[] args) throws Exception {
         is("1 + 2 * 3", "7");
         is("(a + b) / 2", "3,5");
+        is(".5 + a * .25", "1,25");
+        is("max(a,b)*.5", "2");
         is("-a + 10 % 4", "-1");
         is("a < b && b >= 4 ? 'ya' : 'bukan'", "ya");
         is("!kosong", "ya");

@@ -11,6 +11,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import org.json.JSONObject;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -175,6 +177,8 @@ public final class TentangActivity extends Dasar {
                 draw();
             }
         }), R.drawable.asisten_daya, look.gold));
+        JSONObject own = AsistenIsiDaya.chosen(this);
+        if (charge) put(look.row(R.drawable.asisten_ubah, look.rose, Kata.t("Pilihan animasinya"), own == null ? AsistenAgen.NAME : own.optString("judul"), next(), v -> charges()));
         if (charge) put(look.lead(look.toggle(Kata.t("Juga di layar kunci"), Kata.t("Menutup animasi bawaan HP, termasuk pilihan mode isi dayanya"), lock, v -> {
             IsiDayaActivity.set(this, true, !lock);
             draw();
@@ -234,6 +238,24 @@ public final class TentangActivity extends Dasar {
         l.show();
     }
 
+    private void charges() {
+        String now = AsistenIsiDaya.chosen(this) == null ? AsistenIsiDaya.USUAL : IsiDayaActivity.picked(this);
+        Lembar l = sheet(Kata.t("Animasi isi daya")).text(Kata.t("Ketuk untuk memakai dan melihat contohnya."));
+        l.choice(AsistenAgen.NAME, now.equals(AsistenIsiDaya.USUAL) ? Kata.t("Sedang dipakai") : Kata.t("Bawaan"), () -> charge(AsistenIsiDaya.USUAL));
+        for (JSONObject d : AsistenIsiDaya.files(this).all()) l.choice(d.optString("judul"), d.optString("nama").equals(now) ? Kata.t("Sedang dipakai") : null, () -> charge(d.optString("nama")));
+        l.choice(Kata.t("Minta yang baru"), Kata.t("Ceritakan yang kamu mau"), () -> {
+            AsistenActivity.go(null);
+            startActivity(AsistenActivity.of(this, Kata.t("Buatkan animasi isi daya ")));
+        });
+        l.show();
+    }
+
+    private void charge(String name) {
+        IsiDayaActivity.pick(this, name);
+        IsiDayaActivity.sample(this, name);
+        draw();
+    }
+
     private void speak(String code) {
         Bahasa.choose(this, code);
         later(() -> Widget.all(this, null), null, null);
@@ -251,6 +273,7 @@ public final class TentangActivity extends Dasar {
             AsistenDiri.get(this).forget();
             AsistenJadwal.clear(this);
             new LayarBerkas(getFilesDir()).clear();
+            AsistenIsiDaya.files(this).clear();
             new Riwayat(getFilesDir()).clear();
             AsistenActivity.go(null);
         }, Kata.t("Sudah dihapus."), this::draw)).show();

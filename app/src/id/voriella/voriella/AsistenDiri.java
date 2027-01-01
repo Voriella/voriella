@@ -531,6 +531,7 @@ final class AsistenDiri {
         AsistenJadwal.tools(c, l, alone);
         AsistenLayar.tools(c, l);
         AsistenWidget.tools(c, l);
+        AsistenIsiDaya.tools(c, l, alone);
         if (!alone) Bahasa.tools(c, this, l);
         if (!alone) ports.tools(l);
         return l;

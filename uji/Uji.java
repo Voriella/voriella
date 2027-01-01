@@ -100,6 +100,25 @@ public final class Uji {
         return m.getJSONObject(m.length() - 1).getJSONArray("content").getJSONObject(back);
     }
 
+    private static boolean fits(String type, Object v) throws Exception {
+        try {
+            AsistenAgen.check(new AsistenAgen.Alat("x", "x", "isi", type, "x") {
+                @Override
+                String doing(JSONObject in) {
+                    return "";
+                }
+
+                @Override
+                String run(JSONObject in) {
+                    return "";
+                }
+            }, new JSONObject().put("isi", v));
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         s.createContext("/", x -> {
@@ -204,6 +223,7 @@ public final class Uji {
         m = last().getJSONArray("messages");
         ok("chat completions: hasil alat sesudah permintaannya", m.getJSONObject(2).getJSONArray("tool_calls").getJSONObject(0).getString("id").equals("c1") && m.getJSONObject(3).getString("tool_call_id").equals("c1"));
 
+        ok("isian angka dan ya/tidak", fits("number", 4.5) && fits("number", 4) && !fits("number", "4") && fits("boolean", true) && !fits("boolean", "true") && fits("integer", 4) && !fits("integer", 4.5) && fits("string", "a") && !fits("string", 1));
         ok("alamat", AsistenOtak.wrong("https://a.com") == null && AsistenOtak.wrong("http://10.0.0.5:8080/v1") == null && AsistenOtak.wrong("http://a.com") != null
                 && AsistenOtak.wrong("http://10.0.0.5.jahat.com") != null && AsistenOtak.wrong("http://10.0.0.5@jahat.com") != null && AsistenOtak.wrong("ftp://a") != null);
         s.stop(0);

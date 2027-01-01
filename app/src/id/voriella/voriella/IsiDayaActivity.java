@@ -21,6 +21,11 @@ import android.view.View;
 import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.HashSet;
+
 /** Charger baru dicolok: Voriella menerima alirannya sebentar, juga di atas layar kunci. Tidak menampilkan apa pun selain persentase baterai. Disentuh atau dicabut: hilang. */
 public final class IsiDayaActivity extends Activity {
     private static final int SHOWN = 4200, OUT = 350;
@@ -51,14 +56,28 @@ public final class IsiDayaActivity extends Activity {
         prefs(c).edit().putBoolean("tampil", on).putBoolean("kunci", locked).apply();
     }
 
-    static void plugged(Context c) {
-        if (on(c) && (locked(c) || !c.getSystemService(KeyguardManager.class).isKeyguardLocked())) open(c, -1);
+    /** Nama animasi yang dipilih. */
+    static String picked(Context c) {
+        return prefs(c).getString("pakai", AsistenIsiDaya.USUAL);
     }
 
-    /** level: -1 berarti isi baterai sebenarnya. */
-    static void open(Context c, int level) {
+    static void pick(Context c, String name) {
+        prefs(c).edit().putString("pakai", name).apply();
+    }
+
+    /** Contohnya, tanpa charger. */
+    static void sample(Context c, String name) {
+        open(c, -1, name);
+    }
+
+    static void plugged(Context c) {
+        if (on(c) && (locked(c) || !c.getSystemService(KeyguardManager.class).isKeyguardLocked())) open(c, -1, null);
+    }
+
+    /** level: -1 berarti isi baterai sebenarnya. name: null berarti yang dipilih. */
+    static void open(Context c, int level, String name) {
         try {
-            c.startActivity(new Intent(c, IsiDayaActivity.class).putExtra("isi", level).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
+            c.startActivity(new Intent(c, IsiDayaActivity.class).putExtra("isi", level).putExtra("nama", name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
         } catch (RuntimeException e) {
             Log.w("Voriella", "voriella: isi daya", e);
         }
@@ -68,7 +87,34 @@ public final class IsiDayaActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         int asked = getIntent().getIntExtra("isi", -1), level = asked >= 0 ? asked : getSystemService(BatteryManager.class).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+        level = Math.max(0, Math.min(100, level));
+        String name = getIntent().getStringExtra("nama");
+        JSONObject own = name == null ? AsistenIsiDaya.chosen(this) : AsistenIsiDaya.read(this, name);
         FrameLayout f = new FrameLayout(this);
+        int shown = SHOWN;
+        try {
+            if (own != null) {
+                f.addView(new Own(this, own, level));
+                shown = (int) (1000 * own.getDouble("lama"));
+            }
+        } catch (JSONException | RuntimeException e) {
+            Log.w("Voriella", "voriella: animasi isi daya", e);
+            own = null;
+        }
+        if (own == null) usual(f, level);
+        f.setOnClickListener(v -> leave());
+        setContentView(all = f);
+        f.setAlpha(0);
+        f.animate().alpha(1).setDuration(250);
+        f.postDelayed(this::leave, shown);
+        registerReceiver(pulled, new IntentFilter(Intent.ACTION_POWER_DISCONNECTED));
+        f.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+    }
+
+    /** Yang asli: karakternya menangkap cahaya. */
+    private void usual(FrameLayout f, int level) {
+        f.removeAllViews();
         f.addView(new Flow(this, level));
         Karakter pet = new Karakter(this);
         pet.setClickable(false);
@@ -82,14 +128,6 @@ public final class IsiDayaActivity extends Activity {
         }
         int side = Math.max(1, Math.min(getResources().getDisplayMetrics().widthPixels, getResources().getDisplayMetrics().heightPixels) * 6 / 10 / 256) * 256;
         f.addView(pet, new FrameLayout.LayoutParams(side, side, Gravity.CENTER));
-        f.setOnClickListener(v -> leave());
-        setContentView(all = f);
-        f.setAlpha(0);
-        f.animate().alpha(1).setDuration(250);
-        f.postDelayed(this::leave, SHOWN);
-        registerReceiver(pulled, new IntentFilter(Intent.ACTION_POWER_DISCONNECTED));
-        f.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
     }
 
     @Override
@@ -120,6 +158,39 @@ public final class IsiDayaActivity extends Activity {
     protected void onDestroy() {
         unregisterReceiver(pulled);
         super.onDestroy();
+    }
+
+    /** Buatan Voriella sendiri. Bila gagal digambar, diganti bawaannya. */
+    private final class Own extends View {
+        private final IsiDayaRancangan.Putar play;
+        private final int level;
+        private final double lasts;
+        private long born;
+        private boolean broken;
+
+        Own(Context c, JSONObject d, int level) throws JSONException {
+            super(c);
+            this.level = level;
+            lasts = 1000 * d.getDouble("lama");
+            play = new IsiDayaRancangan.Putar(d, level, 0);
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            if (broken) return;
+            boolean moves = ValueAnimator.areAnimatorsEnabled();
+            if (born == 0) born = SystemClock.uptimeMillis();
+            try {
+                WidgetLukis.play(getContext(), c, play, moves ? Math.min(1, (SystemClock.uptimeMillis() - born) / lasts) : .75, getWidth(), getHeight(), new HashSet<>());
+            } catch (JSONException | RuntimeException e) {
+                Log.w("Voriella", "voriella: animasi isi daya", e);
+                broken = true;
+                FrameLayout f = (FrameLayout) getParent();
+                f.post(() -> usual(f, level));
+                return;
+            }
+            if (moves) postInvalidateOnAnimation();
+        }
     }
 
     /** Aliran cahaya dari bawah, tempat kabelnya, dan lingkaran yang terisi sampai persentasenya. */

@@ -186,6 +186,23 @@ final class WidgetLukis {
         return o.toByteArray();
     }
 
+    /** Animasi isi daya pada saat t, memenuhi w x h. */
+    static void play(Context c, Canvas to, IsiDayaRancangan.Putar p, double t, int w, int h, Set<String> notes) throws JSONException {
+        WidgetLukis l = new WidgetLukis(c, notes);
+        int saved = to.save();
+        to.scale((float) (w / p.w), (float) (h / p.h));
+        l.shapes(to, p.ground, 1);
+        to.restoreToCount(saved);
+        saved = to.save();
+        float s = (float) Math.min(w / p.w, h / p.h);
+        to.translate((float) (w - p.w * s) / 2, (float) (h - p.h * s) / 2);
+        to.scale(s, s);
+        l.shapes(to, p.below, 1);
+        l.shapes(to, p.at(t), 1);
+        l.shapes(to, p.above, 1);
+        to.restoreToCount(saved);
+    }
+
     // ---- Bentuk ----
 
     private void shapes(Canvas to, JSONArray all, float alpha) throws JSONException {

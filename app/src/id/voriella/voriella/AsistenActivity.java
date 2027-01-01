@@ -1036,6 +1036,11 @@ public class AsistenActivity extends Dasar {
     }
 
     private void widgets() {
+        for (String n; (n = AsistenIsiDaya.made.poll()) != null; ) {
+            JSONObject d = AsistenIsiDaya.read(this, n);
+            String name = n;
+            if (d != null) result(R.drawable.asisten_daya, Kata.f("Putar {0}", d.optString("judul")), n.equals(IsiDayaActivity.picked(this)) ? Kata.t("Muncul saat charger dicolok") : Kata.t("Animasi isi daya, belum dipakai"), v -> IsiDayaActivity.sample(this, name));
+        }
         for (String n; (n = AsistenWidget.made.poll()) != null; ) try {
             JSONObject d = Widget.files(this).read(n);
             if (d != null) result(R.drawable.layar_daftar, Kata.f("Lihat {0}", d.optString("judul")), Widget.placed(this, n) == 0 ? Kata.f("Widget buatan {0}, belum dipasang", AsistenAgen.NAME) : Kata.t("Widget di layar utama"), v -> startActivity(WidgetActivity.of(this, d.optString("nama"))));

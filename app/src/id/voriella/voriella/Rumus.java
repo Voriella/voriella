@@ -407,7 +407,7 @@ final class Rumus {
                 at = end + 1;
                 return i -> v;
             }
-            if (Character.isDigit(c)) {
+            if (Character.isDigit(c) || c == '.' && at + 1 < s.length() && Character.isDigit(s.charAt(at + 1))) {
                 int from = at;
                 while (at < s.length() && (Character.isDigit(s.charAt(at)) || s.charAt(at) == '.')) at++;
                 double v;

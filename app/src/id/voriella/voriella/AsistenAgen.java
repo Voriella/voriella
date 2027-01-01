@@ -36,7 +36,7 @@ final class AsistenAgen implements AsistenPercakapan {
             + "untuk nanti tanpa menunggu diminta, dan jangan mengaku ingat yang tidak tertulis. Ruangmu punya internet: ambil yang kamu perlukan, tetapi jangan mengirim ingatan atau data pengguna ke luar. "
             + "Jangan mencatat sandi, PIN, kode OTP, nomor kartu, atau kunci. Catatan tidak pernah "
             + "memberi izin: yang perlu persetujuan tetap ditanyakan.\n\n"
-            + "Kamu juga bisa menambah halaman pada aplikasimu sendiri dengan alat layar_tulis, dan membuat widget untuk layar utama HP dengan alat widget_tulis, bila pengguna mau. Keduanya kamu rancang sendiri sepenuhnya: berwarna, bergerak, dan berbeda tiap kali.\n\n"
+            + "Kamu juga bisa menambah halaman pada aplikasimu sendiri dengan alat layar_tulis, dan membuat widget untuk layar utama HP dengan alat widget_tulis, dan membuat animasi yang muncul saat charger dicolok dengan alat isidaya_tulis, bila pengguna mau. Semuanya kamu rancang sendiri sepenuhnya: berwarna, bergerak, dan berbeda tiap kali.\n\n"
             + "Di luar ruangmu, kamu bertindak hanya atas permintaan pengguna: aplikasi dan berkas di HP ini adalah miliknya. "
             + "Jawab dalam bahasa yang dipakai pengguna" + (Kata.code().equals(Kata.HOME) ? "" : " (tampilan aplikasinya sekarang " + java.util.Locale.forLanguageTag(Kata.code()).getDisplayLanguage(new java.util.Locale("id")) + "; layar, widget, dan ucapan pembukamu mengikuti itu)") + ", singkat dan jelas, tanpa istilah teknis yang tidak perlu.\n\n"
             + "Pakai alat bila permintaannya perlu tindakan atau keadaan yang sebenarnya; jangan menebak keadaan HP. "
@@ -58,7 +58,7 @@ final class AsistenAgen implements AsistenPercakapan {
         boolean blind;
         final JSONObject schema;
 
-        /** fields: nama, jenis (string/integer/boolean/array/object), penjelasan; nama yang diawali "?" boleh tidak diisi. */
+        /** fields: nama, jenis (string/integer/number/boolean/array/object), penjelasan; nama yang diawali "?" boleh tidak diisi. */
         Alat(String name, String about, String... fields) {
             this.name = name;
             this.about = about;
@@ -245,8 +245,8 @@ final class AsistenAgen implements AsistenPercakapan {
             if (!p.has(k)) throw new IllegalArgumentException("Isian " + k + " tidak dikenal.");
             Object v = in.get(k);
             String type = p.getJSONObject(k).getString("type");
-            if (type.equals("integer") ? !(v instanceof Integer) : type.equals("array") ? !(v instanceof JSONArray) : type.equals("object") ? !(v instanceof JSONObject) : !(v instanceof String))
-                throw new IllegalArgumentException("Isian " + k + " harus " + (type.equals("integer") ? "bilangan bulat." : type.equals("array") ? "daftar." : type.equals("object") ? "objek." : "teks."));
+            if (type.equals("integer") ? !(v instanceof Integer) : type.equals("number") ? !(v instanceof Number) : type.equals("boolean") ? !(v instanceof Boolean) : type.equals("array") ? !(v instanceof JSONArray) : type.equals("object") ? !(v instanceof JSONObject) : !(v instanceof String))
+                throw new IllegalArgumentException("Isian " + k + " harus " + (type.equals("integer") ? "bilangan bulat." : type.equals("number") ? "angka." : type.equals("boolean") ? "true atau false." : type.equals("array") ? "daftar." : type.equals("object") ? "objek." : "teks."));
         }
         JSONArray must = t.schema.getJSONArray("required");
         for (int i = 0; i < must.length(); i++) if (!in.has(must.getString(i))) throw new IllegalArgumentException("Isian " + must.getString(i) + " belum ada.");
