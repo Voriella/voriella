@@ -91,7 +91,7 @@ public final class AsistenJadwal extends JobService {
         long next = Long.MAX_VALUE;
         JSONArray a = all(c);
         for (int i = 0; i < a.length(); i++) next = Math.min(next, a.optJSONObject(i).optLong("kapan", Long.MAX_VALUE));
-        if (next == Long.MAX_VALUE || !on(c) || !AsistenSetelan.ready(c)) {
+        if (next == Long.MAX_VALUE || !on(c) || AsistenSetelan.gemma(c) || !AsistenSetelan.ready(c)) {
             s.cancel(JOB);
             return;
         }
@@ -124,7 +124,7 @@ public final class AsistenJadwal extends JobService {
     public boolean onStartJob(JobParameters p) {
         JSONObject due = null;
         synchronized (LOCK) {
-            if (!on(this) || !AsistenSetelan.ready(this) || spent(this) >= DAILY) return done();
+            if (!on(this) || AsistenSetelan.gemma(this) || !AsistenSetelan.ready(this) || spent(this) >= DAILY) return done();
             JSONArray a = all(this), left = new JSONArray();
             long now = System.currentTimeMillis();
             try {

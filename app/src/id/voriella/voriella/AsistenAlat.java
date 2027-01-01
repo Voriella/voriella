@@ -9,12 +9,16 @@ import android.os.BatteryManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.AlarmClock;
+import android.provider.CalendarContract;
 import android.text.format.Formatter;
 
 import org.json.JSONObject;
 
 import java.io.File;
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -41,6 +45,146 @@ final class AsistenAlat {
         List<AsistenAgen.Alat> l = new AsistenAlat(a, seen).list();
         l.addAll(AsistenDiri.get(a).tools(a.getApplicationContext(), false));
         return l;
+    }
+
+    /** Untuk Gemma: sedikit, dengan isian yang cukup disalin dari kata pengguna. */
+    static List<AsistenAgen.Alat> few(Activity a, BooleanSupplier seen) {
+        AsistenAlat me = new AsistenAlat(a, seen);
+        List<AsistenAgen.Alat> l = new ArrayList<>();
+        AsistenAgen.Alat alarm = null, timer = null;
+        for (AsistenAgen.Alat t : me.list()) {
+            if (t.name.equals("pasang_alarm")) alarm = t;
+            else if (t.name.equals("pasang_timer")) timer = t;
+            else if (t.name.equals("buka_aplikasi") || t.name.equals("cari_di_internet") || t.name.equals("keadaan")) l.add(t);
+        }
+        AsistenAgen.Alat clock = alarm, count = timer;
+        l.add(new Kata2("pasang_alarm", "Pasang alarm jam.", clock, "kapan", "string", "Jamnya, disalin persis dari kata pengguna, misalnya: jam setengah 8 malam", "?label", "string", "Nama alarm") {
+            @Override
+            JSONObject real(JSONObject in) throws Exception {
+                LocalDateTime t = WaktuKata.when(in.getString("kapan"), LocalDateTime.now());
+                if (t == null) throw new IllegalArgumentException("Jamnya belum jelas. Tanyakan jam berapa.");
+                if (t.isAfter(LocalDateTime.now().plusDays(1))) throw new IllegalArgumentException("Alarm hanya untuk 24 jam ke depan. Pakai alat ingatkan.");
+                return new JSONObject().put("jam", t.getHour()).put("menit", t.getMinute()).put("label", in.optString("label"));
+            }
+        });
+        l.add(new Kata2("pasang_timer", "Hitung mundur: kabari pengguna sesudah sekian lama.", count, "lama", "string", "Lamanya, disalin persis dari kata pengguna, misalnya: 2 jam setengah") {
+            @Override
+            JSONObject real(JSONObject in) throws Exception {
+                int s = WaktuKata.span(in.getString("lama"));
+                if (s < 1 || s > 86400) throw new IllegalArgumentException("Lamanya belum jelas. Tanyakan berapa lama.");
+                return new JSONObject().put("detik", s);
+            }
+        });
+        l.add(me.remind(clock));
+        l.add(new AsistenAgen.Alat("catat", "Simpan hal tentang pengguna supaya diingat seterusnya.", "isi", "string", "Satu kalimat") {
+            @Override
+            String doing(JSONObject in) {
+                return Kata.t("Mencatat");
+            }
+
+            @Override
+            String run(JSONObject in) throws Exception {
+                AsistenDiri d = AsistenDiri.get(a);
+                if (!d.installed()) throw new IOException("Ruang kerjanya belum disiapkan, jadi belum ada tempat mencatat. Katakan itu ke pengguna.");
+                String old = d.read("/" + AsistenDiri.NOTES[1], 100000);
+                if (old == null) old = "";
+                if (old.length() > 90000) throw new IOException("Catatannya sudah penuh.");
+                d.write(AsistenDiri.NOTES[1], old + (old.isEmpty() || old.endsWith("\n") ? "" : "\n") + "- " + in.getString("isi").replace('\n', ' ').trim() + "\n");
+                return "Tersimpan.";
+            }
+        });
+        l.add(new AsistenAgen.Alat("hitung", "Hitung rumus angka dengan tepat.", "rumus", "string", "Misalnya 12*3500. Harga sesudah diskon 20% dari 50000: 50000*(1-20/100)") {
+            @Override
+            String doing(JSONObject in) {
+                return Kata.t("Menghitung");
+            }
+
+            @Override
+            String run(JSONObject in) throws Exception {
+                java.text.NumberFormat f = java.text.NumberFormat.getInstance(Kata.locale());
+                f.setMaximumFractionDigits(6);
+                return f.format(WaktuKata.count(in.getString("rumus")));
+            }
+        });
+        return l;
+    }
+
+    /** Alat yang isiannya kata pengguna, dikerjakan alat lain yang isiannya angka. */
+    private abstract static class Kata2 extends AsistenAgen.Alat {
+        private final AsistenAgen.Alat to;
+
+        Kata2(String name, String about, AsistenAgen.Alat to, String... fields) {
+            super(name, about, fields);
+            this.to = to;
+        }
+
+        abstract JSONObject real(JSONObject in) throws Exception;
+
+        @Override
+        String asks(JSONObject in) throws Exception {
+            return to.asks(real(in));
+        }
+
+        @Override
+        String verb(JSONObject in) {
+            return to.verb(in);
+        }
+
+        @Override
+        String doing(JSONObject in) {
+            return to.doing(in);
+        }
+
+        @Override
+        String run(JSONObject in) throws Exception {
+            return to.run(real(in));
+        }
+    }
+
+    /** Dalam 24 jam: alarm bernama. Sesudah itu: kalender HP, yang disimpan pengguna sendiri. */
+    private AsistenAgen.Alat remind(AsistenAgen.Alat clock) {
+        return new AsistenAgen.Alat("ingatkan", "Ingatkan pengguna tentang sesuatu pada waktu tertentu.", "kapan", "string",
+                "Hari dan jamnya, disalin persis dari kata pengguna, misalnya: kamis depan jam 3 sore", "pesan", "string", "Yang diingatkan") {
+            private LocalDateTime at(JSONObject in) throws Exception {
+                LocalDateTime t = WaktuKata.when(in.getString("kapan"), LocalDateTime.now());
+                if (t == null) throw new IllegalArgumentException("Waktunya belum jelas. Tanyakan hari dan jamnya.");
+                return t;
+            }
+
+            private boolean near(LocalDateTime t) {
+                return t.isBefore(LocalDateTime.now().plusHours(23));
+            }
+
+            private JSONObject alarm(LocalDateTime t, JSONObject in) throws Exception {
+                return new JSONObject().put("jam", t.getHour()).put("menit", t.getMinute()).put("label", in.getString("pesan"));
+            }
+
+            @Override
+            String asks(JSONObject in) throws Exception {
+                LocalDateTime t = at(in);
+                return near(t) ? clock.asks(alarm(t, in)) : Kata.f("Tulis di kalender untuk {0}?\n\n{1}", t.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy HH.mm", Kata.locale())), in.getString("pesan"));
+            }
+
+            @Override
+            String verb(JSONObject in) {
+                return "Pasang";
+            }
+
+            @Override
+            String doing(JSONObject in) {
+                return Kata.t("Memasang pengingat");
+            }
+
+            @Override
+            String run(JSONObject in) throws Exception {
+                LocalDateTime t = at(in);
+                if (near(t)) return clock.run(alarm(t, in));
+                long ms = t.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+                return open(new Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI).putExtra(CalendarContract.Events.TITLE, in.getString("pesan"))
+                        .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, ms).putExtra(CalendarContract.EXTRA_EVENT_END_TIME, ms + 30 * 60_000),
+                        "Kalender dibuka dengan isian untuk " + t.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy HH.mm", new java.util.Locale("id"))) + ". Pengguna perlu mengetuk Simpan di sana.");
+            }
+        };
     }
 
     private static <T> T onMain(Callable<T> c) throws Exception {

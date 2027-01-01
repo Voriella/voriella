@@ -16,7 +16,7 @@ sort -t= -k2 $o/nomor.txt > app/nomor-res.txt  # nomornya tetap antarversi: titi
 javac --release 17 -nowarn -classpath $p/android.jar -d $o/kelas $(find app/src $o/gen -name '*.java')
 $bt/d8 --release --min-api 29 --lib $p/android.jar --output $o/dex $(find $o/kelas -name '*.class')
 [ ! -f $p/data/api-versions.xml ] || skrip/periksa_api.py $bt/dexdump $p/data/api-versions.xml $o/dex/classes.dex
-cp app/gvisor/*.so app/suara/libtelinga.so $o/isi/lib/arm64-v8a/
+cp app/gvisor/*.so app/gemma/*.so app/suara/libtelinga.so $o/isi/lib/arm64-v8a/
 cp app/gvisor/linux.json app/font/* $o/isi/assets/; cp app/suara/*.gz app/suara/*.txt $o/isi/assets/suara/; cp asisten/* $o/isi/assets/asisten/; cp app/layar/* $o/isi/assets/layar/; cp app/karakter/* $o/isi/assets/karakter/; cp app/bahasa/* $o/isi/assets/bahasa/; cp lisensi/* $o/isi/assets/lisensi/; cp LICENSE $o/isi/assets/lisensi/GPL-3.0.txt
 (cd $o/dex && zip -q -X ../a.apk classes.dex); (cd $o/isi && zip -q -X -r ../a.apk lib assets)
 $bt/zipalign -f -p 4 $o/a.apk $o/b.apk

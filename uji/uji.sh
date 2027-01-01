@@ -31,4 +31,6 @@ javac -d "$out/k" -cp "$out/k:${JSON_JAR:-$out/json.jar}" app/src/id/voriella/vo
 java -cp "$out/k:${JSON_JAR:-$out/json.jar}" id.voriella.voriella.UjiPohon
 javac -d "$out/k" -cp "$out/k" uji/UjiKata.java
 java -cp "$out/k" id.voriella.voriella.UjiKata
+javac -d "$out/k" app/src/id/voriella/voriella/WaktuKata.java uji/UjiWaktu.java
+java -cp "$out/k" id.voriella.voriella.UjiWaktu
 ! command -v python3 >/dev/null || python3 skrip/kata.py

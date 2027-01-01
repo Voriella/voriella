@@ -396,8 +396,43 @@ public final class TentangActivity extends Dasar {
 
     private void service() {
         if (busy()) return;
-        if (AsistenSetelan.chatgpt(this) || !AsistenSetelan.keyed(this)) plan(null);  // yang baru: tanpa kunci API dulu
+        if (AsistenSetelan.gemma(this)) gemma();
+        else if (AsistenSetelan.chatgpt(this) || !AsistenSetelan.keyed(this)) plan(null);  // yang baru: tanpa kunci API dulu
         else keyed();
+    }
+
+    /** Gemma di HP ini. */
+    private void gemma() {
+        Lembar l = sheet("Gemma");
+        int got = AsistenGemma.fetched(this);
+        if (got >= 0) {
+            l.text(Kata.f("Sedang diunduh: {0}%. Unduhannya lanjut di latar selama ada Wi-Fi.", got)).choice(Kata.t("Batalkan unduhan"), null, () -> AsistenGemma.cancel(this)).quiet(Kata.t("Tutup"), null)
+                    .main(Kata.t("Lihat lagi"), this::gemma).show();
+            return;
+        }
+        String about = Kata.f("AI kecil dari Google yang berjalan di HP ini sendiri. Gratis, bisa tanpa internet, dan yang kamu tulis tidak dikirim ke mana pun.\n\nIa bisa mengobrol, membuka aplikasi, memasang alarm, timer, dan pengingat, mencatat, serta berhitung. Untuk widget, layar, Docker, lampiran, mengendalikan HP, dan jadwal bangun, {0} perlu layanan di internet.", AsistenAgen.NAME);
+        if (!AsistenGemma.have(this)) {
+            boolean fits = AsistenGemma.fits(this);
+            l.text(about + "\n\n" + (fits ? Kata.t("Modelnya diunduh sekali, 2,5 GB, lewat Wi-Fi.") : Kata.t("Memori HP ini terlalu kecil untuk Gemma. Ia perlu HP dengan RAM 6 GB ke atas."))).choice(Kata.t("Pakai layanan lain"), null, this::keyed).quiet(Kata.t("Batal"), null);
+            if (fits) l.main(Kata.t("Unduh"), () -> later(() -> AsistenGemma.fetch(this), Kata.t("Mengunduh Gemma. Kemajuannya ada di notifikasi."), null));
+            l.show();
+            return;
+        }
+        boolean on = AsistenSetelan.gemma(this);
+        l.text(about + "\n\n" + Kata.t("Jawaban pertama perlu sekitar setengah menit, karena modelnya dibuka dulu."))
+                .choice(Kata.t("Pakai layanan lain"), null, this::keyed).choice(Kata.t("Hapus modelnya"), Kata.t("Mengosongkan 2,5 GB"), () -> {
+                    AsistenGemma.delete(this);
+                    AsistenSetelan.gemma(this, false);
+                    draw();
+                }).quiet(Kata.t("Tutup"), null);
+        if (!on) l.main(Kata.t("Pakai Gemma"), () -> {
+            AsistenSetelan.gemma(this, true);
+            AsistenJadwal.arm(this);
+            AsistenActivity.go(null);
+            if (getIntent().getBooleanExtra(BRAIN, false)) finish();
+            else draw();
+        });
+        l.show();
     }
 
     /** Langganan ChatGPT. all: daftar modelnya bila sudah diambil. */
@@ -405,7 +440,7 @@ public final class TentangActivity extends Dasar {
         AsistenChatgpt p = AsistenSetelan.plan(this);
         if (!p.in()) {
             sheet("ChatGPT").text(Kata.f("Pakai langganan ChatGPT-mu (Go, Plus, Pro, atau Business), tanpa kunci API. Yang kamu tulis dan hasil pekerjaan {0} dikirim ke OpenAI, dan pemakaiannya dihitung ke jatah langgananmu. Masuknya di peramban; {1} tidak melihat sandimu.", AsistenAgen.NAME, AsistenAgen.NAME))
-                    .choice(Kata.t("Pakai layanan lain"), Kata.t("Claude, atau server sendiri"), this::keyed).quiet(Kata.t("Batal"), null).main(Kata.t("Lanjutkan dengan ChatGPT"), this::enter).show();
+                    .choice(Kata.t("Pakai layanan lain"), Kata.t("Gemma di HP, Claude, atau server sendiri"), this::keyed).quiet(Kata.t("Batal"), null).main(Kata.t("Lanjutkan dengan ChatGPT"), this::enter).show();
             return;
         }
         if (all == null) {
@@ -424,7 +459,7 @@ public final class TentangActivity extends Dasar {
     }
 
     private void out(AsistenChatgpt p, Lembar l) {
-        l.choice(Kata.t("Lihat pemakaian"), Kata.t("Sisa jatah langgananmu, di situs ChatGPT"), () -> browse(AsistenChatgpt.USAGE)).choice(Kata.t("Pakai layanan lain"), Kata.t("Claude, atau server sendiri"), this::keyed)
+        l.choice(Kata.t("Lihat pemakaian"), Kata.t("Sisa jatah langgananmu, di situs ChatGPT"), () -> browse(AsistenChatgpt.USAGE)).choice(Kata.t("Pakai layanan lain"), Kata.t("Gemma di HP, Claude, atau server sendiri"), this::keyed)
                 .choice(Kata.t("Keluar dari ChatGPT"), null, () -> {
                     String[] told = new String[1];
                     later(() -> told[0] = p.leave(), null, () -> {
@@ -438,7 +473,7 @@ public final class TentangActivity extends Dasar {
 
     private void use(String model) {
         if (busy()) return;
-        boolean changed = !AsistenSetelan.chatgpt(this) || !model.equals(AsistenSetelan.model(this));
+        boolean changed = AsistenSetelan.gemma(this) || !AsistenSetelan.chatgpt(this) || !model.equals(AsistenSetelan.model(this));
         AsistenSetelan.chatgpt(this, model);
         AsistenJadwal.arm(this);
         if (changed) AsistenActivity.go(null);
@@ -534,7 +569,7 @@ public final class TentangActivity extends Dasar {
                     say(why);
                     return;
                 }
-                boolean changed = AsistenSetelan.chatgpt(this) || claude != AsistenSetelan.claude(this) || !m.equals(AsistenSetelan.own(this)) || !a.equals(AsistenSetelan.address(this));
+                boolean changed = AsistenSetelan.gemma(this) || AsistenSetelan.chatgpt(this) || claude != AsistenSetelan.claude(this) || !m.equals(AsistenSetelan.own(this)) || !a.equals(AsistenSetelan.address(this));
                 AsistenSetelan.save(this, claude, a, m, k, w);
                 AsistenJadwal.arm(this);
                 l.close();
@@ -556,6 +591,14 @@ public final class TentangActivity extends Dasar {
         });
         gpt.setBackground(look.touch(look.area(look.card, 16, true), 16));
         two.addView(gpt);
+        LinearLayout gem = look.row("Gemma", Kata.t("Di HP ini, tanpa internet dan tanpa biaya"), look.icon(R.drawable.asisten_maju, look.text2, 20), v -> {
+            l.close();
+            gemma();
+        });
+        gem.setBackground(look.touch(look.area(look.card, 16, true), 16));
+        LinearLayout.LayoutParams g = new LinearLayout.LayoutParams(-1, -2);
+        g.topMargin = look.dp(8);
+        two.addView(gem, g);
         for (boolean own : new boolean[] {true, false}) {
             LinearLayout r = look.row(own ? "Claude" : Kata.t("Layanan lain"), own ? Kata.t("Dengan kunci API Anthropic") : Kata.t("Atau server sendiri, bentuk OpenAI"), own == claude ? look.icon(R.drawable.asisten_cek, look.accent, 24) : null, v -> {
                 if (own == claude) return;

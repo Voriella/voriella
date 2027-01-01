@@ -1063,7 +1063,7 @@ public class AsistenActivity extends Dasar {
                 startActivity(TentangActivity.brain(this));
                 return;
             }
-            brain = AsistenSetelan.brain(this);
+            brain = AsistenSetelan.gemma(this) ? null : AsistenSetelan.brain(this);
         } catch (GeneralSecurityException | IOException e) {
             say(Kata.t("Kunci API tidak bisa dibaca lagi. Isi ulang."));
             startActivity(TentangActivity.brain(this));
@@ -1072,6 +1072,10 @@ public class AsistenActivity extends Dasar {
         AsistenDiri self = AsistenDiri.get(this);
         // Yang dimulai di mesin cadangan diselesaikan di sana: riwayatnya hanya ada di situ.
         boolean inside = self.installed() && history.length() == 0;
+        if (brain == null && !bring.isEmpty()) {
+            say(Kata.t("Gemma belum bisa membuka lampiran. Ganti layanan AI untuk pesan ini."));
+            return;
+        }
         for (Lampiran l : bring) if (!inside && l.picture == null) {
             say(self.installed() ? Kata.t("Berkas tidak bisa dibuka di percakapan ini. Mulai percakapan baru, lalu lampirkan lagi.") : Kata.f("Untuk membuka berkas, {0} perlu ruang kerjanya. Siapkan dulu dari berandanya.", AsistenAgen.NAME));
             return;
@@ -1091,6 +1095,7 @@ public class AsistenActivity extends Dasar {
             Log.w("Voriella", "voriella: lampiran", e);
         }
         if (with.removeAll(bring)) tray();
+        JSONArray before = brain == null ? copy(items) : null;
         mine(q, kept);
         JSONObject me = keep("kamu", q);
         try {
@@ -1143,13 +1148,13 @@ public class AsistenActivity extends Dasar {
                 return q.take();
             }
         };
-        List<AsistenAgen.Alat> tools = AsistenAlat.all(this, () -> front);
+        List<AsistenAgen.Alat> tools = brain == null ? AsistenAlat.few(this, () -> front) : AsistenAlat.all(this, () -> front);
         // Model lain belum tentu bisa melihat gambar, dan sebagian menolak seluruh permintaannya.
-        if (!brain.claude && !brain.chatgpt) {
+        if (brain != null && !brain.claude && !brain.chatgpt) {
             tools.removeIf(t -> Tangan.sees(t));
             for (AsistenAgen.Alat t : tools) t.blind = true;
         }
-        AsistenPercakapan now = mine[0] = agent = inside
+        AsistenPercakapan now = mine[0] = agent = brain == null ? new AsistenGemma(this, tools, before, session, screen) : inside
                 ? self.new Bicara(this, brain, tools, session, false, history, screen)
                 : new AsistenAgen(brain, tools, history, screen);
         now.bring(bring);
@@ -1165,6 +1170,12 @@ public class AsistenActivity extends Dasar {
         }, "asisten");
         worker = t;
         t.start();
+    }
+
+    private static JSONArray copy(JSONArray a) {
+        JSONArray b = new JSONArray();
+        for (int i = 0; i < a.length(); i++) b.put(a.opt(i));
+        return b;
     }
 
     private Thread worker;

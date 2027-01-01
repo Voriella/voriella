@@ -51,7 +51,7 @@ final class AsistenSetelan {
 
     /** Model yang sedang dipakai. */
     static String model(Context c) {
-        return chatgpt(c) ? prefs(c).getString("gpt_model", "") : own(c);
+        return gemma(c) ? AsistenGemma.NAME : chatgpt(c) ? prefs(c).getString("gpt_model", "") : own(c);
     }
 
     /** Model di layanan yang memakai kunci API. */
@@ -59,13 +59,22 @@ final class AsistenSetelan {
         return prefs(c).getString("model", AsistenOtak.MODEL);
     }
 
+    /** Gemma di HP ini, bukan layanan di internet. Pilihan layanannya yang lama tetap tersimpan. */
+    static boolean gemma(Context c) {
+        return prefs(c).getBoolean("gemma", false);
+    }
+
+    static void gemma(Context c, boolean on) {
+        prefs(c).edit().putBoolean("gemma", on).apply();
+    }
+
     /** Langganan ChatGPT yang dipakai, bukan kunci API. */
     static boolean chatgpt(Context c) {
-        return prefs(c).getBoolean("chatgpt", false);
+        return !gemma(c) && prefs(c).getBoolean("chatgpt", false);
     }
 
     static void chatgpt(Context c, String model) {
-        prefs(c).edit().putBoolean("chatgpt", true).putString("gpt_model", model).apply();
+        prefs(c).edit().putBoolean("gemma", false).putBoolean("chatgpt", true).putString("gpt_model", model).apply();
     }
 
     static void noChatgpt(Context c) {
@@ -89,7 +98,7 @@ final class AsistenSetelan {
     }
 
     static boolean ready(Context c) {
-        return chatgpt(c) || keyed(c);
+        return gemma(c) || chatgpt(c) || keyed(c);
     }
 
     static boolean keyed(Context c) {
@@ -104,7 +113,7 @@ final class AsistenSetelan {
     }
 
     static void save(Context c, boolean claude, String address, String model, String key, String workspace) throws GeneralSecurityException, IOException {
-        prefs(c).edit().putBoolean("chatgpt", false).putBoolean("claude", claude).putString("alamat", address).putString("model", model).putBoolean("siap", true)
+        prefs(c).edit().putBoolean("gemma", false).putBoolean("chatgpt", false).putBoolean("claude", claude).putString("alamat", address).putString("model", model).putBoolean("siap", true)
                 .putString("kunci", seal(key)).putString("workspace", claude ? workspace : "").apply();
     }
 

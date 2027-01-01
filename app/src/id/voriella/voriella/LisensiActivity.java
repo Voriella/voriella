@@ -19,6 +19,7 @@ public final class LisensiActivity extends Dasar {
             {AsistenAgen.NAME, "GPL v3", "lisensi/GPL-3.0.txt"},
             {"gVisor", "Apache 2.0, BSD, MIT", "lisensi/gVisor.txt"},
             {"TinyASR", "Apache 2.0", "suara/TinyASR-LICENSE.txt"},
+            {"LiteRT-LM", "Apache 2.0", "lisensi/LiteRT-LM.txt"},
             {"Silero VAD", "MIT", "lisensi/Silero-VAD.txt"},
             {"A2UI, Lit, Material Icons", "Apache 2.0, BSD, MIT", "lisensi/layar.txt"},
             {"Figtree", "OFL 1.1", "Figtree-OFL.txt"},
