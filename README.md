@@ -144,7 +144,7 @@ The recipe for that image is not in this repository yet, so building it yourself
 
 ## Support
 
-Voriella is free and built by one person. If it is useful to you, you can [sponsor its development](https://github.com/sponsors/Voriella). The first goal is a second phone to test on.
+Voriella is free and built by one person. So far it has only been tested on one phone, so the most useful help is a [report](../../issues) of how it runs on yours. If you like it, a star helps others find it.
 
 ## License
 
