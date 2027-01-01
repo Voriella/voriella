@@ -262,11 +262,44 @@ public class AsistenActivity extends Dasar {
     }
 
     private void take(Intent i) {
+        if (Intent.ACTION_SEND.equals(i.getAction()) || Intent.ACTION_SEND_MULTIPLE.equals(i.getAction())) {
+            shared(i);
+            return;
+        }
         String q = i.getStringExtra(QUESTION);
         i.removeExtra(QUESTION);
         if (q == null || q.trim().isEmpty()) return;
         field.setText(q);  // tidak langsung dikirim: aplikasi lain pun bisa membuka layar ini
         field.setSelection(field.length());
+    }
+
+    /** Yang dibagikan aplikasi lain. Hanya ditaruh di kotak tulis: pengguna yang mengirimnya. */
+    private void shared(Intent i) {
+        // Dibuka lagi dari daftar aplikasi terakhir: itu yang dulu, bukan yang baru.
+        if ((i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        java.util.List<android.net.Uri> all = new java.util.ArrayList<>();
+        String words = null;
+        try {
+            java.util.List<?> many = Intent.ACTION_SEND_MULTIPLE.equals(i.getAction()) ? i.getParcelableArrayListExtra(Intent.EXTRA_STREAM) : null;
+            if (many != null) {
+                for (Object o : many) if (o instanceof android.net.Uri) all.add((android.net.Uri) o);
+            } else {
+                android.os.Parcelable one = i.getParcelableExtra(Intent.EXTRA_STREAM);
+                if (one instanceof android.net.Uri) all.add((android.net.Uri) one);
+            }
+            CharSequence s = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
+            if (s != null) words = s.toString().trim();
+        } catch (RuntimeException e) {
+            Log.w("Voriella", "voriella: dibagikan", e);  // isi Intent dari aplikasi lain bisa apa saja
+        }
+        if (words != null && !words.isEmpty()) {
+            if (words.length() > 20000) words = words.substring(0, 20000);
+            String before = field.getText().toString().trim();
+            field.setText(before.isEmpty() ? words : before + "\n" + words);
+            field.setSelection(field.length());
+        }
+        if (!all.isEmpty()) bring(all);
+        else if (words == null || words.isEmpty()) say(Kata.t("Tidak ada yang bisa dibaca dari yang dibagikan itu."));
     }
 
     @Override
@@ -890,6 +923,11 @@ public class AsistenActivity extends Dasar {
         android.content.ClipData c = data.getClipData();
         for (int i = 0; c != null && i < c.getItemCount(); i++) if (c.getItemAt(i).getUri() != null) all.add(c.getItemAt(i).getUri());
         if (all.isEmpty() && data.getData() != null) all.add(data.getData());
+        bring(all);
+    }
+
+    /** Disalin di belakang layar ke kotak tulisnya. */
+    private void bring(java.util.List<android.net.Uri> all) {
         int free = Math.max(0, Lampiran.MOST - with.size() - reading);
         if (all.size() > free) {
             say(Kata.f("Paling banyak {0} lampiran di satu pesan.", Lampiran.MOST));

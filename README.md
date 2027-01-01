@@ -66,7 +66,7 @@ The name joins *void* and *Oriella*: light born out of emptiness.
 - **Use other apps.** Turn on **Control phone** and it can read the screen, tap, type, and scroll in other apps.
 - **Build its own screens.** Trackers, small tools, simple games. They are saved in the app and open without asking the AI again.
 - **Remember.** Its memory is a pair of plain text files that you can read and edit.
-- **Trade files with you.** Attach photos or any file, up to six at a time. It sees the pictures, opens the files in its workspace, and hands back what it makes: an edited photo, a PDF, a spreadsheet. You choose whether to save, open or share it.
+- **Trade files with you.** Attach photos or any file, up to six at a time. It sees the pictures, opens the files in its workspace, and hands back what it makes: an edited photo, a PDF, a spreadsheet. You choose whether to save, open or share it. You can also share to it from the gallery or any other app.
 - **Listen offline.** Speech is turned into text on the phone. Set it as your default assistant and it can answer to "Hei Voriella".
 - **Greet the charger.** As your default assistant, it shows up for a few seconds with the battery level when you plug in an unlocked phone. You can turn this off, or have it on the lock screen too. Describe another animation and it designs that one for you.
 - **Work on a schedule.** It can wake itself up to six times a day to do something you asked for. Some phones delay this until you open the app.
