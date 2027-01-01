@@ -224,6 +224,12 @@ public final class Uji {
         ok("chat completions: hasil alat sesudah permintaannya", m.getJSONObject(2).getJSONArray("tool_calls").getJSONObject(0).getString("id").equals("c1") && m.getJSONObject(3).getString("tool_call_id").equals("c1"));
 
         ok("isian angka dan ya/tidak", fits("number", 4.5) && fits("number", 4) && !fits("number", "4") && fits("boolean", true) && !fits("boolean", "true") && fits("integer", 4) && !fits("integer", 4.5) && fits("string", "a") && !fits("string", 1));
+        ok("nama lampiran", Lampiran.clean("../../etc/pass\nwd").equals("_.._etc_pass_wd") && Lampiran.clean("a\"$(rm)`.pdf").equals("a_(rm)_.pdf") && Lampiran.clean(null).equals("berkas") && Lampiran.clean(".bashrc").equals("bashrc")
+                && Lampiran.clean("Laporan é 2026.pdf").equals("Laporan é 2026.pdf") && Lampiran.clean("x".repeat(200) + ".docx").length() == 80 && Lampiran.clean("x".repeat(200) + ".docx").endsWith("x.docx"));
+        Lampiran pic = new Lampiran("a.jpg", "image/jpeg", 2048, null, new byte[] {1, 2, 3}, null), doc = new Lampiran("b.pdf", "aneh\n", 3 << 20, null, null, null);
+        doc.path = "/voriella/kiriman/layar-1/b.pdf";
+        ok("yang diberitahukan ke model", Lampiran.told(List.of(), true).isEmpty() && Lampiran.told(List.of(pic, doc), true).contains("a.jpg (image/jpeg, 2 KB): gambarnya terlihat") && Lampiran.told(List.of(pic, doc), true).contains("/layar-1/b.pdf (application/octet-stream, 3,0 MB)")
+                && Lampiran.told(List.of(pic), false).contains("tidak bisa melihat gambar"));
         ok("alamat", AsistenOtak.wrong("https://a.com") == null && AsistenOtak.wrong("http://10.0.0.5:8080/v1") == null && AsistenOtak.wrong("http://a.com") != null
                 && AsistenOtak.wrong("http://10.0.0.5.jahat.com") != null && AsistenOtak.wrong("http://10.0.0.5@jahat.com") != null && AsistenOtak.wrong("ftp://a") != null);
         s.stop(0);

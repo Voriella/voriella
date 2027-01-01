@@ -5,7 +5,7 @@ set -euo pipefail
 [ -f /.dockerenv ] || { echo "hanya di dalam kontainer"; exit 2; }
 cd "$(dirname "$0")/.."
 out=/tmp/uji; mkdir -p $out
-javac -d $out app/src/id/voriella/voriella/LinuxRun.java uji/UjiLinux.java
+javac -d $out app/src/id/voriella/voriella/LinuxRun.java app/src/id/voriella/voriella/Lampiran.java uji/UjiLinux.java
 python3 - <<'P' &
 import fcntl, socket, struct
 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)

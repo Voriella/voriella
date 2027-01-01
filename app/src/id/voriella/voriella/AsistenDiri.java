@@ -27,7 +27,7 @@ import java.util.List;
 final class AsistenDiri {
     /** Yang dibacakan ke model di awal tiap percakapan. */
     static final String[] NOTES = {"diri.md", "ingatan.md"};
-    static final String HOME = "/voriella", WAKE = "Menyalakan ruang kerjanya";
+    static final String HOME = "/voriella", SENT = HOME + "/kiriman", WAKE = "Menyalakan ruang kerjanya";
     /** Memasang Docker di ruang yang dibuat sebelum Docker ikut dipasang. */
     static final String DOCKER = "export DEBIAN_FRONTEND=noninteractive; apt-get update -qq && apt-get install -y -qq --no-install-recommends docker.io docker-compose-v2 && apt-get clean";
     /** Pilihan batas ruangnya, GB; 0 tanpa batas. */
@@ -221,6 +221,7 @@ final class AsistenDiri {
         private final AsistenAgen spare;
         private AsistenPi mine;
         private volatile boolean stopped;
+        private List<Lampiran> with = new ArrayList<>();
 
         /** history: untuk mesin cadangan, yang dipakai bila Pi tidak menyala. */
         Bicara(Context c, AsistenOtak brain, List<AsistenAgen.Alat> all, String session, boolean alone, org.json.JSONArray history, AsistenAgen.Layar screen) {
@@ -232,6 +233,12 @@ final class AsistenDiri {
             this.alone = alone;
             this.screen = screen;
             spare = new AsistenAgen(brain, all, history, screen);
+        }
+
+        @Override
+        public void bring(List<Lampiran> with) {
+            this.with = with;
+            spare.bring(with);
         }
 
         @Override
@@ -247,6 +254,14 @@ final class AsistenDiri {
             boolean[] full = new boolean[1];
             Thread guard = null;
             try {
+                try {
+                    for (Lampiran l : with) if (l.path == null) AsistenDiri.this.bring(l, session);
+                } catch (IOException e) {
+                    Log.w("Voriella", "voriella: lampiran", e);
+                    return Kata.t("Lampirannya tidak bisa disalin ke ruang kerjanya. Periksa sisa penyimpanan, lalu coba lagi.");
+                } catch (InterruptedException e) {
+                    return "Dihentikan.";
+                }
                 AsistenPi p;
                 boolean fresh;
                 synchronized (work) {
@@ -262,7 +277,7 @@ final class AsistenDiri {
                 if (stopped) return "Dihentikan.";
                 screen.step(WAKE, "selesai");
                 String first = c.getSharedPreferences("voriella", 0).getString("sesi", "");
-                String s = (first.equals(session) || notes == null ? "" : notes + "\n\n") + "Waktu sekarang: " + now + "\n\n" + question;
+                String s = (first.equals(session) || notes == null ? "" : notes + "\n\n") + "Waktu sekarang: " + now + "\n\n" + question + Lampiran.told(with, brain.claude || brain.chatgpt);
                 AsistenPi at = p;
                 boolean over = !crowded().isEmpty();
                 // Yang sudah penuh sejak awal tidak dihentikan: ia perlu bekerja untuk merapikannya.
@@ -270,7 +285,7 @@ final class AsistenDiri {
                     full[0] = true;
                     at.stop();
                 });
-                String wrong = p.ask(brain, tools, screen, crowded() + s);
+                String wrong = p.ask(brain, tools, screen, crowded() + s, with);
                 if (full[0]) wrong = Kata.f("Ruang kerjanya sudah mencapai batas {0} GB, jadi pekerjaannya dihentikan. Naikkan batasnya di pengaturan, atau minta ia merapikan yang tidak dipakai.", most());
                 if (!alone) c.getSharedPreferences("voriella", 0).edit().putString("sesi", session).apply();
                 return wrong;
@@ -307,6 +322,17 @@ final class AsistenDiri {
             for (int n; (n = in.read(b)) > 0; ) all.write(b, 0, n);
             return all.toString("UTF-8");
         }
+    }
+
+    /** Salinan lampiran di ruangnya, satu folder tiap percakapan. Salinan di aplikasi lalu dihapus. Ruangnya sudah menyala. */
+    private void bring(Lampiran l, String session) throws IOException, InterruptedException {
+        LinuxRun r;
+        try (java.io.InputStream in = new java.io.FileInputStream(l.file)) {
+            r = linux.run(Lampiran.COPY, "/", 300, "KE=" + SENT + "/" + session + "/" + l.name, in);
+        }
+        if (r.code != 0 || r.out.contains("/") || r.out.isEmpty()) throw new IOException(r.told());
+        l.path = SENT + "/" + session + "/" + r.out;
+        l.file.delete();
     }
 
     LinuxRun run(String line, int seconds, String given) throws IOException, InterruptedException {
@@ -359,7 +385,7 @@ final class AsistenDiri {
                 pi = null;
             }
         }
-        LinuxRun r = run("find " + HOME + "/percakapan -type f -name \"*$SESI*\" -delete", 20, "SESI=" + session);
+        LinuxRun r = run("find " + HOME + "/percakapan -type f -name \"*$SESI*\" -delete; rm -rf \"" + SENT + "/$SESI\"", 20, "SESI=" + session);
         if (r.code != 0) throw new IOException(Kata.f("Percakapan itu belum terhapus dari ruangnya. {0}", tail(r.out)));
     }
 

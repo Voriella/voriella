@@ -56,6 +56,12 @@ public final class UjiRiwayat {
             refused = true;
         }
         ok("nama lain ditolak", refused);
+        r.save("layar-9002", new JSONArray().put(new JSONObject().put("j", "kamu").put("isi", "").put("lampiran", new JSONArray().put(new JSONObject().put("nama", "struk.jpg")))));
+        ok("hanya lampiran: judulnya nama berkasnya", r.read("layar-9002").optString("judul").equals("struk.jpg"));
+        String g = r.picture("layar-9002", new byte[] {1}), h = r.picture("layar-9002", new byte[] {2}), other = r.picture("layar-900", new byte[] {3});
+        ok("gambar lampiran", !g.equals(h) && r.picture(g).length() == 1 && r.picture("../layar-9002.json") == null && r.picture("layar-9002.json") == null);
+        r.delete("layar-9002");
+        ok("gambarnya terhapus bersama percakapannya", !r.picture(g).exists() && !r.picture(h).exists() && r.picture(other).exists());
         r.clear();
         ok("semuanya dihapus", r.all().isEmpty());
         if (bad > 0) System.exit(1);

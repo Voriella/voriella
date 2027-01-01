@@ -122,6 +122,7 @@ final class AsistenAgen implements AsistenPercakapan {
     private final Layar screen;
     private final JSONArray messages;
     private volatile boolean stopped;
+    private List<Lampiran> with = new java.util.ArrayList<>();
 
     /** messages: riwayatnya, yang bertambah di sini. */
     AsistenAgen(AsistenOtak brain, List<Alat> tools, JSONArray messages, Layar screen) {
@@ -129,6 +130,11 @@ final class AsistenAgen implements AsistenPercakapan {
         this.tools = tools;
         this.messages = messages;
         this.screen = screen;
+    }
+
+    @Override
+    public void bring(List<Lampiran> with) {
+        this.with = with;
     }
 
     @Override
@@ -148,7 +154,10 @@ final class AsistenAgen implements AsistenPercakapan {
             for (Alat t : tools) list.put(new JSONObject().put("name", t.name).put("description", t.about).put("input_schema", t.schema));
             JSONArray first = new JSONArray();
             if (messages.length() == 0 && notes != null) first.put(text(notes));
-            messages.put(new JSONObject().put("role", "user").put("content", first.put(text("Waktu sekarang: " + now)).put(text(question))));
+            boolean sees = brain.claude || brain.chatgpt;
+            first.put(text("Waktu sekarang: " + now));
+            if (sees) for (Lampiran l : with) if (l.picture != null) first.put(new JSONObject().put("type", "image").put("source", new JSONObject().put("type", "base64").put("media_type", "image/jpeg").put("data", java.util.Base64.getEncoder().encodeToString(l.picture))));
+            messages.put(new JSONObject().put("role", "user").put("content", first.put(text(question + Lampiran.told(with, sees)))));
             for (int i = 0; i < ROUNDS; i++) {
                 if (stopped) return "Dihentikan.";
                 AsistenOtak.Said said = brain.ask(system(false), list, messages, screen::text);

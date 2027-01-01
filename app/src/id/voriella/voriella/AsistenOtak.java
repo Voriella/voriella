@@ -328,6 +328,9 @@ final class AsistenOtak {
                     case "text":
                         all.put(new JSONObject().put("role", m.getString("role")).put("content", b.getString("text")));
                         break;
+                    case "image":
+                        all.put(new JSONObject().put("role", "user").put("content", new JSONArray().put(new JSONObject().put("type", "input_image").put("image_url", "data:image/jpeg;base64," + b.getJSONObject("source").getString("data")))));
+                        break;
                     case "tool_use":
                         all.put(new JSONObject().put("type", "function_call").put("call_id", b.getString("id")).put("name", b.getString("name")).put("arguments", b.getJSONObject("input").toString()));
                         break;

@@ -22,6 +22,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.File;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.text.SimpleDateFormat;
@@ -53,7 +54,9 @@ public class AsistenActivity extends Dasar {
     private ScrollView scroll;
     private EditText field;
     private ImageView send, microphone;
-    private LinearLayout bar, tabs, top;
+    private LinearLayout bar, tabs, top, tray;  // tray: lampiran yang menunggu dikirim
+    private final java.util.List<Lampiran> with = new java.util.ArrayList<>();
+    private int reading;  // yang masih disalin
     private View left;  // mendorong namanya ke tengah selagi di kamar
     private Cahaya mark;
     private Karakter pet, body;  // yang duduk di atas kotak tulis, dan yang besar di kamar
@@ -158,7 +161,7 @@ public class AsistenActivity extends Dasar {
             stage.addView(head, new FrameLayout.LayoutParams(-1, -2));
         }
 
-        LinearLayout under = look.column(), line = new LinearLayout(this);
+        LinearLayout under = look.column(), line = new LinearLayout(this), box = look.column();
         pet = new Karakter(this);
         // Kotak pikselnya pas: selebar lembarnya, atau kelipatannya.
         int side = 256 * Math.max(1, Math.round(look.dp(80) / 256f));
@@ -181,8 +184,18 @@ public class AsistenActivity extends Dasar {
         under.addView(lit);
         line.setGravity(Gravity.BOTTOM);
         // Di atas aplikasi lain ada dasar gelapnya, supaya tulisan aplikasi itu tidak membayang.
-        line.setBackground(small() ? new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {look.area(0xF0171228, 28, false), look.glass(28)}) : look.glass(28));
+        box.setBackground(small() ? new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {look.area(0xF0171228, 28, false), look.glass(28)}) : look.glass(28));
         line.setPadding(look.dp(5), look.dp(5), look.dp(5), look.dp(5));
+        tray = new LinearLayout(this);
+        tray.setPadding(look.dp(10), look.dp(10), look.dp(4), look.dp(2));
+        android.widget.HorizontalScrollView slide = new android.widget.HorizontalScrollView(this);
+        slide.setHorizontalScrollBarEnabled(false);
+        slide.addView(tray);
+        box.addView(slide);
+        box.addView(line);
+        tray();
+        // Lembar kecilnya tertutup begitu pemilih berkas terbuka: melampirkan hanya dari layar penuh.
+        if (!small()) line.addView(look.button(R.drawable.home_tambah, Kata.t("Lampirkan foto atau berkas"), look.text, 46, v -> attach()));
         microphone = look.button(R.drawable.asisten_mikrofon, Kata.t("Bicara"), look.text, 46, v -> hear());
         line.addView(microphone);
         field = new EditText(this);
@@ -217,7 +230,7 @@ public class AsistenActivity extends Dasar {
         line.addView(send);
         p = new LinearLayout.LayoutParams(-1, -2);
         p.setMargins(look.dp(12), 0, look.dp(12), look.dp(10));
-        under.addView(line, p);
+        under.addView(box, p);
         tabs = new LinearLayout(this);
         tabs.setBackground(look.glass(31));
         tabs.setPadding(look.dp(5), look.dp(5), look.dp(5), look.dp(5));
@@ -239,6 +252,7 @@ public class AsistenActivity extends Dasar {
         sending(false);
         welcome();
         if (saved == null) take(getIntent());
+        if (!small()) new Thread(() -> LampiranPilih.sweep(getApplicationContext()), "voriella-sapu-lampiran").start();
     }
 
     @Override
@@ -660,7 +674,7 @@ public class AsistenActivity extends Dasar {
             JSONObject x = items.optJSONObject(i);
             switch (x.optString("j")) {
                 case "kamu":
-                    mine(x.optString("isi"));
+                    mine(x.optString("isi"), x.optJSONArray("lampiran"));
                     break;
                 case "dia":
                     speech(x.optString("isi"));
@@ -736,7 +750,33 @@ public class AsistenActivity extends Dasar {
         scroll.post(() -> scroll.scrollTo(0, talk.getHeight()));
     }
 
-    private void mine(String s) {
+    private void mine(String s, JSONArray with) {
+        for (int i = 0; with != null && i < with.length(); i++) {
+            JSONObject o = with.optJSONObject(i);
+            if (o == null) continue;
+            File f = new Riwayat(getFilesDir()).picture(o.optString("gambar"));
+            android.graphics.Bitmap b = f == null ? null : android.graphics.BitmapFactory.decodeFile(f.getPath());
+            View v;
+            LinearLayout.LayoutParams p;
+            if (b == null) {
+                v = paper(o.optString("nama"), o.optString("besar"));
+                p = new LinearLayout.LayoutParams(-2, -2);
+            } else {
+                ImageView g = new ImageView(this);
+                g.setImageBitmap(b);
+                g.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                round(g, 20);
+                g.setContentDescription(o.optString("nama"));
+                float k = Math.min(look.dp(230) / (float) b.getWidth(), look.dp(260) / (float) b.getHeight());
+                p = new LinearLayout.LayoutParams(Math.max(look.dp(64), Math.round(b.getWidth() * k)), Math.max(look.dp(64), Math.round(b.getHeight() * k)));
+                v = g;
+            }
+            p.gravity = Gravity.END;
+            v.setLayoutParams(p);
+            add(v, i == 0 ? 20 : 6);
+            if (s.isEmpty() && !small() && name.getText().toString().equals(AsistenAgen.NAME)) name.setText(o.optString("nama"));
+        }
+        if (s.isEmpty()) return;
         TextView me = look.text(s, 16, look.text, false);
         me.setTextIsSelectable(true);
         me.setBackground(look.area(look.bubble, 20, false));
@@ -746,7 +786,7 @@ public class AsistenActivity extends Dasar {
         p.gravity = Gravity.END;
         p.leftMargin = look.dp(56);
         me.setLayoutParams(p);
-        add(me, 20);
+        add(me, with == null || with.length() == 0 ? 20 : 6);
     }
 
     private TextView speech(String s) {
@@ -762,14 +802,156 @@ public class AsistenActivity extends Dasar {
         add(look.text(s, 14, look.text2, false), 14);
     }
 
+    // ---- Lampiran ----
+
+    private static final int PICK = 31;
+
+    private void attach() {
+        if (with.size() + reading >= Lampiran.MOST) {
+            say(Kata.f("Paling banyak {0} lampiran di satu pesan.", Lampiran.MOST));
+            return;
+        }
+        HomeLook.keyboard(field, false);
+        sheet(Kata.t("Lampirkan")).choice(Kata.t("Foto"), Kata.f("{0} melihat gambarnya", AsistenAgen.NAME), () -> pick(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*")))
+                .choice(Kata.t("Berkas"), Kata.t("PDF, dokumen, tabel, arsip, atau apa saja"), () -> pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"))).show();
+    }
+
+    private void pick(Intent i) {
+        try {
+            startActivityForResult(i.addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), PICK);
+        } catch (android.content.ActivityNotFoundException e) {
+            say(Kata.t("Tidak ada aplikasi pemilih berkas di HP ini."));
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != PICK || result != RESULT_OK || data == null) return;
+        java.util.List<android.net.Uri> all = new java.util.ArrayList<>();
+        android.content.ClipData c = data.getClipData();
+        for (int i = 0; c != null && i < c.getItemCount(); i++) if (c.getItemAt(i).getUri() != null) all.add(c.getItemAt(i).getUri());
+        if (all.isEmpty() && data.getData() != null) all.add(data.getData());
+        int free = Math.max(0, Lampiran.MOST - with.size() - reading);
+        if (all.size() > free) {
+            say(Kata.f("Paling banyak {0} lampiran di satu pesan.", Lampiran.MOST));
+            all = all.subList(0, free);
+        }
+        if (all.isEmpty()) return;
+        java.util.List<android.net.Uri> these = all;
+        reading += these.size();
+        tray();
+        new Thread(() -> {
+            for (android.net.Uri u : these) {
+                Lampiran got = null;
+                String wrong = null;
+                try {
+                    got = LampiranPilih.read(this, u);
+                } catch (IOException | RuntimeException e) {
+                    Log.w("Voriella", "voriella: lampiran", e);
+                    wrong = e instanceof IOException && e.getMessage() != null ? e.getMessage() : Kata.t("Berkas itu tidak bisa dibuka.");
+                }
+                Lampiran l = got;
+                String w = wrong;
+                main.post(() -> {
+                    reading--;
+                    if (l != null) with.add(l);
+                    if (w != null) say(w);
+                    tray();
+                });
+            }
+        }, "voriella-lampiran").start();
+    }
+
+    /** Yang menunggu dikirim, di atas kotak tulisnya. Masing-masing bisa dilepas. */
+    private void tray() {
+        tray.removeAllViews();
+        ((View) tray.getParent()).setVisibility(with.isEmpty() && reading == 0 ? View.GONE : View.VISIBLE);
+        for (Lampiran l : with) {
+            FrameLayout one = new FrameLayout(this);
+            if (l.small == null) one.addView(paper(l.name, Lampiran.size(l.size)), new FrameLayout.LayoutParams(-2, look.dp(64)));
+            else {
+                ImageView g = new ImageView(this);
+                g.setImageBitmap(android.graphics.BitmapFactory.decodeByteArray(l.small, 0, l.small.length));
+                g.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                round(g, 14);
+                g.setContentDescription(l.name);
+                one.addView(g, new FrameLayout.LayoutParams(look.dp(64), look.dp(64)));
+            }
+            // Yang diketuk selebar jempol, yang terlihat kecil di sudutnya.
+            FrameLayout x = new FrameLayout(this);
+            ImageView cross = look.icon(R.drawable.home_silang, look.text, 22);
+            cross.setPadding(look.dp(4), look.dp(4), look.dp(4), look.dp(4));
+            cross.setBackground(look.area(0xD9171228, 11, false));
+            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(look.dp(22), look.dp(22), Gravity.TOP | Gravity.END);
+            p.setMargins(0, look.dp(4), look.dp(4), 0);
+            x.addView(cross, p);
+            x.setContentDescription(Kata.f("Lepas {0}", l.name));
+            x.setOnClickListener(v -> {
+                with.remove(l);
+                l.file.delete();
+                tray();
+            });
+            one.addView(x, new FrameLayout.LayoutParams(look.dp(44), look.dp(44), Gravity.TOP | Gravity.END));
+            LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(-2, look.dp(64));
+            q.rightMargin = look.dp(8);
+            tray.addView(one, q);
+        }
+        if (reading > 0) {
+            TextView t = look.text(Kata.t("Menyiapkan…"), 14, look.text2, false);
+            t.setGravity(Gravity.CENTER_VERTICAL);
+            t.setPadding(look.dp(8), 0, look.dp(12), 0);
+            tray.addView(t, new LinearLayout.LayoutParams(-2, look.dp(64)));
+        }
+        if (send != null) sending(agent != null);
+    }
+
+    /** Berkas yang bukan gambar: nama dan besarnya. */
+    private View paper(String what, String size) {
+        LinearLayout r = new LinearLayout(this), two = look.column();
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setMinimumHeight(look.dp(64));
+        r.setPadding(look.dp(12), look.dp(8), look.dp(34), look.dp(8));
+        r.setBackground(look.area(look.bubble, 14, false));
+        r.addView(look.chip(R.drawable.asisten_berkas, look.accent));
+        TextView t = look.text(what, 14.5f, look.text, true);
+        t.setMaxLines(1);
+        t.setMaxWidth(look.dp(170));
+        t.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+        two.addView(t);
+        two.addView(look.text(size, 12.5f, look.text2, false));
+        two.setPadding(look.dp(10), 0, 0, 0);
+        r.addView(two);
+        return r;
+    }
+
+    private void round(View v, float radius) {
+        v.setClipToOutline(true);
+        v.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View w, android.graphics.Outline o) {
+                o.setRoundRect(0, 0, w.getWidth(), w.getHeight(), look.dp(radius));
+            }
+        });
+    }
+
+    /** Dengan yang sudah dilampirkan. */
     private void ask(String s) {
-        ask(s, s.trim());
+        if (reading > 0) {
+            say(Kata.t("Lampirannya masih disiapkan."));
+            return;
+        }
+        ask(s, s.trim(), new java.util.ArrayList<>(with));
+    }
+
+    private void ask(String s, String sent) {
+        ask(s, sent, new java.util.ArrayList<>());
     }
 
     /** sent: yang sampai ke model, bila lebih lengkap dari yang ditampilkan. */
-    private void ask(String s, String sent) {
+    private void ask(String s, String sent, java.util.List<Lampiran> bring) {
         String q = s.trim();
-        if (q.isEmpty() || agent != null) return;
+        if (q.isEmpty() && bring.isEmpty() || agent != null) return;
         if (working) {
             say(Kata.f("{0} masih bekerja.", AsistenAgen.NAME));
             return;
@@ -786,14 +968,34 @@ public class AsistenActivity extends Dasar {
             startActivity(TentangActivity.brain(this));
             return;
         }
+        AsistenDiri self = AsistenDiri.get(this);
+        // Yang dimulai di mesin cadangan diselesaikan di sana: riwayatnya hanya ada di situ.
+        boolean inside = self.installed() && history.length() == 0;
+        for (Lampiran l : bring) if (!inside && l.picture == null) {
+            say(self.installed() ? Kata.t("Berkas tidak bisa dibuka di percakapan ini. Mulai percakapan baru, lalu lampirkan lagi.") : Kata.f("Untuk membuka berkas, {0} perlu ruang kerjanya. Siapkan dulu dari berandanya.", AsistenAgen.NAME));
+            return;
+        }
         deafen();
         aloud = spoken;
         spoken = false;
         if (q.equals(field.getText().toString().trim())) field.setText("");
         HomeLook.keyboard(field, false);
         begin();
-        mine(q);
-        keep("kamu", q);
+        JSONArray kept = new JSONArray();
+        for (Lampiran l : bring) try {
+            JSONObject o = new JSONObject().put("nama", l.name).put("besar", Lampiran.size(l.size));
+            if (l.small != null) o.put("gambar", new Riwayat(getFilesDir()).picture(session, l.small));
+            kept.put(o);
+        } catch (IOException | JSONException e) {
+            Log.w("Voriella", "voriella: lampiran", e);
+        }
+        if (with.removeAll(bring)) tray();
+        mine(q, kept);
+        JSONObject me = keep("kamu", q);
+        try {
+            if (kept.length() > 0) me.put("lampiran", kept);
+        } catch (JSONException ignored) {
+        }
         save();
         down();
         answer = null;
@@ -801,6 +1003,7 @@ public class AsistenActivity extends Dasar {
         steps = null;
         dying = false;
         last = new String[] {q, sent};
+        lastWith = bring;
         show("Sedang berpikir", Cahaya.WORK);
         AsistenPercakapan[] mine = new AsistenPercakapan[1];
         AsistenAgen.Layar screen = new AsistenAgen.Layar() {
@@ -845,17 +1048,16 @@ public class AsistenActivity extends Dasar {
             tools.removeIf(t -> Tangan.sees(t));
             for (AsistenAgen.Alat t : tools) t.blind = true;
         }
-        // Yang dimulai di mesin cadangan diselesaikan di sana: riwayatnya hanya ada di situ.
-        AsistenDiri self = AsistenDiri.get(this);
-        AsistenPercakapan now = mine[0] = agent = self.installed() && history.length() == 0
+        AsistenPercakapan now = mine[0] = agent = inside
                 ? self.new Bicara(this, brain, tools, session, false, history, screen)
                 : new AsistenAgen(brain, tools, history, screen);
+        now.bring(bring);
         working = true;
         Tangan.work(this::stop);
         sending(true);
         String time = new SimpleDateFormat("EEEE, d MMMM yyyy HH.mm", new Locale("id")).format(new Date());
         Thread t = new Thread(() -> {
-            String wrong = now.ask(sent, time, AsistenDiri.get(this).notes());
+            String wrong = now.ask(sent.isEmpty() ? "(Tanpa tulisan, hanya lampiran.)" : sent, time, AsistenDiri.get(this).notes());
             main.post(() -> {
                 if (agent == now) end(wrong);
             });
@@ -866,11 +1068,12 @@ public class AsistenActivity extends Dasar {
 
     private Thread worker;
     private String[] last;
+    private java.util.List<Lampiran> lastWith;
     private String session = "layar-" + System.currentTimeMillis();
     private StringBuilder raw = new StringBuilder();  // jawaban yang sedang ditulis, sebelum dirapikan
 
     private void sending(boolean busy) {
-        boolean on = busy || field.getText().toString().trim().length() > 0;
+        boolean on = busy || field.getText().toString().trim().length() > 0 || !with.isEmpty();
         send.setImageResource(busy ? R.drawable.asisten_henti : R.drawable.asisten_kirim);
         send.setColorFilter(on ? look.onAccent : look.text2);
         send.setBackground(look.touch(look.area(on ? look.accent : look.high, 23, false), 23));
@@ -1009,6 +1212,7 @@ public class AsistenActivity extends Dasar {
         speech(wrong);
         keep("dia", wrong);
         String[] again = last;
+        java.util.List<Lampiran> bring = lastWith;
         LinearLayout two = new LinearLayout(this);
         two.addView(look.pill(Kata.t("Ganti layanan"), false, v -> startActivity(TentangActivity.brain(this))), new LinearLayout.LayoutParams(0, -2, 1));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
@@ -1016,8 +1220,8 @@ public class AsistenActivity extends Dasar {
         two.addView(look.pill(on ? Kata.t("Teruskan") : Kata.t("Coba lagi"), true, v -> {
             if (agent != null) return;
             talk.removeView(two);
-            if (on) ask(Kata.t("lanjutkan"));
-            else ask(again[0], again[1]);
+            if (on) ask(Kata.t("lanjutkan"), Kata.t("lanjutkan"));
+            else ask(again[0], again[1], bring);
         }), p);
         add(two, 14);
     }

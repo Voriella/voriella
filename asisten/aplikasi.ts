@@ -22,12 +22,13 @@ export default function (pi: any) {
 	}
 	// Gambar layar yang lama tidak dikirim lagi: tiap langkah menambah satu. Di Claude dibiarkan, sebab riwayatnya tidak boleh diubah.
 	if (process.env.GAMBAR) pi.on("context", (e: any) => {
-		let left = Number(process.env.GAMBAR);
+		let left = Number(process.env.GAMBAR), sent = left;
 		for (let i = e.messages.length - 1; i >= 0; i--) {
 			const m = e.messages[i];
-			if (m.role !== "toolResult" || !Array.isArray(m.content) || !m.content.some((c: any) => c.type === "image")) continue;
-			if (left-- > 0) continue;
-			m.content = m.content.map((c: any) => (c.type === "image" ? { type: "text", text: "(gambar lama, sudah tidak dilampirkan)" } : c));
+			const user = m.role === "user";
+			if (!user && m.role !== "toolResult" || !Array.isArray(m.content) || !m.content.some((c: any) => c.type === "image")) continue;
+			if ((user ? sent-- : left--) > 0) continue;
+			m.content = m.content.map((c: any) => (c.type === "image" ? { type: "text", text: user ? "(gambar lama dari pengguna, sudah tidak dilampirkan; baca lagi berkasnya bila perlu)" : "(gambar lama, sudah tidak dilampirkan)" } : c));
 		}
 		return { messages: e.messages };
 	});

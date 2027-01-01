@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 out=/tmp/uji; mkdir -p $out /opt /voriella; cp -r /pi /opt/pi
 J=app/src/id/voriella/voriella
-javac -d $out -cp bangun/json.jar $J/Kata.java $J/LinuxRun.java $J/AsistenPercakapan.java $J/AsistenOtak.java $J/AsistenChatgpt.java $J/AsistenAgen.java $J/Langkah.java $J/AsistenPi.java uji/UjiPi.java
+javac -d $out -cp bangun/json.jar $J/Kata.java $J/LinuxRun.java $J/Lampiran.java $J/AsistenPercakapan.java $J/AsistenOtak.java $J/AsistenChatgpt.java $J/AsistenAgen.java $J/Langkah.java $J/AsistenPi.java uji/UjiPi.java
 python3 - <<'P' &
 import fcntl, socket, struct
 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)

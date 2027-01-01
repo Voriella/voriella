@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out=bangun; rm -rf "$out/k"; mkdir -p "$out/k"
-javac -d "$out/k" -cp "${JSON_JAR:-$out/json.jar}" app/src/id/voriella/voriella/Kata.java app/src/id/voriella/voriella/AsistenPercakapan.java app/src/id/voriella/voriella/AsistenOtak.java app/src/id/voriella/voriella/AsistenChatgpt.java app/src/id/voriella/voriella/AsistenAgen.java app/src/id/voriella/voriella/Langkah.java uji/Uji.java
+javac -d "$out/k" -cp "${JSON_JAR:-$out/json.jar}" app/src/id/voriella/voriella/Kata.java app/src/id/voriella/voriella/Lampiran.java app/src/id/voriella/voriella/AsistenPercakapan.java app/src/id/voriella/voriella/AsistenOtak.java app/src/id/voriella/voriella/AsistenChatgpt.java app/src/id/voriella/voriella/AsistenAgen.java app/src/id/voriella/voriella/Langkah.java uji/Uji.java
 java -cp "$out/k:${JSON_JAR:-$out/json.jar}" id.voriella.voriella.Uji
 javac -d "$out/k" -cp "$out/k:${JSON_JAR:-$out/json.jar}" uji/UjiChatgpt.java
 java -cp "$out/k:${JSON_JAR:-$out/json.jar}" id.voriella.voriella.UjiChatgpt

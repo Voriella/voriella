@@ -517,6 +517,23 @@
   "Aplikasi ini": "This app",
   "Karya pihak lain di dalamnya": "Work by others in it",
   "Ubuntu dan mesin agen Pi (MIT) diunduh saat ruang kerja disiapkan, dengan lisensinya masing-masing.": "Ubuntu and the Pi agent engine (MIT) are downloaded when the workspace is set up, each under its own license.",
-  "Teksnya tidak bisa dibaca.": "The text could not be read."
+  "Teksnya tidak bisa dibaca.": "The text could not be read.",
+  "Berkas": "File",
+  "Berkas itu kosong.": "That file is empty.",
+  "Berkas itu terlalu besar. Paling besar {0} MB.": "That file is too large. The limit is {0} MB.",
+  "Berkas itu tidak bisa dibuka.": "That file could not be opened.",
+  "Berkas tidak bisa dibuka di percakapan ini. Mulai percakapan baru, lalu lampirkan lagi.": "Files cannot be opened in this chat. Start a new chat and attach it again.",
+  "Foto": "Photo",
+  "Lampirannya masih disiapkan.": "The attachment is still being prepared.",
+  "Lampirannya tidak bisa disalin ke ruang kerjanya. Periksa sisa penyimpanan, lalu coba lagi.": "The attachment could not be copied to the workspace. Check the free storage, then try again.",
+  "Lampirkan": "Attach",
+  "Lampirkan foto atau berkas": "Attach a photo or file",
+  "Lepas {0}": "Remove {0}",
+  "Menyiapkan…": "Preparing…",
+  "PDF, dokumen, tabel, arsip, atau apa saja": "PDF, document, spreadsheet, archive, or anything else",
+  "Paling banyak {0} lampiran di satu pesan.": "Up to {0} attachments per message.",
+  "Tidak ada aplikasi pemilih berkas di HP ini.": "This phone has no app for picking files.",
+  "Untuk membuka berkas, {0} perlu ruang kerjanya. Siapkan dulu dari berandanya.": "{0} needs its workspace to open files. Set it up from the home screen first.",
+  "{0} melihat gambarnya": "{0} can see the picture"
  }
 }

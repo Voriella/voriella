@@ -68,11 +68,14 @@ public class UjiChatgpt {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(b);
     }
 
+    private static volatile String latest;
+
     public static void main(String[] a) throws Exception {
         HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         s.setExecutor(java.util.concurrent.Executors.newCachedThreadPool());
         s.createContext("/", x -> {
             String path = x.getRequestURI().getPath(), body = new String(x.getRequestBody().readAllBytes(), StandardCharsets.UTF_8), auth = x.getRequestHeaders().getFirst("Authorization");
+            latest = body;
             seen.add(path + " " + auth);
             int code = 200;
             String r = "";
@@ -147,8 +150,10 @@ public class UjiChatgpt {
         AsistenOtak.Said said = b.ask("S", tools, talk, t -> { });
         ok("mesin cadangan memanggil alat", said.stop.equals("tool_use") && said.content.getJSONObject(0).getString("id").equals("c1"));
         talk.put(new JSONObject().put("role", "assistant").put("content", said.content)).put(new JSONObject().put("role", "user").put("content", new JSONArray().put(new JSONObject().put("type", "tool_result").put("tool_use_id", "c1").put("content", "10.00"))));
+        talk.put(new JSONObject().put("role", "user").put("content", new JSONArray().put(new JSONObject().put("type", "image").put("source", new JSONObject().put("type", "base64").put("media_type", "image/jpeg").put("data", "QUJD")))));
         StringBuilder heard = new StringBuilder();
         said = b.ask("S", tools, talk, heard::append);
+        ok("gambar di mesin cadangan", latest.contains("input_image") && latest.replace("\\/", "/").contains("data:image/jpeg;base64,QUJD"));
         ok("lalu menjawab", said.stop.equals("end_turn") && heard.toString().equals("Jadi"));
         for (String[] c : new String[][] {{"habis", AsistenOtak.LIMIT}, {"putus", "Jawaban model terputus. Coba lagi."}}) try {
             b.ask("S", tools, new JSONArray().put(new JSONObject().put("role", "user").put("content", new JSONArray().put(new JSONObject().put("type", "text").put("text", c[0])))), t -> { });

@@ -20,6 +20,17 @@ public final class UjiLinux {
         r = run("printf %s \"$ISI\"", 10, "ISI=" + odd);
         ok("isi catatan utuh, tidak dijalankan", r.code == 0 && r.out.equals(odd));
         ok("tanpa masukan: tidak menunggu", run("cat; echo x", 10, null).out.equals("x\n"));
+        byte[] big = new byte[3_000_001];
+        new java.util.Random(7).nextBytes(big);
+        StringBuilder hex = new StringBuilder();
+        for (byte x : java.security.MessageDigest.getInstance("SHA-256").digest(big)) hex.append(String.format("%02x", x));
+        String sum = hex.toString();
+        for (String want : new String[] {"foto é (1).tar.gz", "foto é (1).tar 2.gz"}) {
+            r = LinuxRun.run(Integer.parseInt(System.getenv("LINUX_PORT")), "uji", Lampiran.COPY, "/", 20, "KE=/tmp/kiriman/a/foto é (1).tar.gz", new java.io.ByteArrayInputStream(big), () -> true);
+            ok("lampiran disalin: " + r.out, r.code == 0 && r.out.equals(want) && run("sha256sum < \"$F\"", 10, "F=/tmp/kiriman/a/" + want).out.startsWith(sum));
+        }
+        r = LinuxRun.run(Integer.parseInt(System.getenv("LINUX_PORT")), "uji", Lampiran.COPY, "/", 20, "KE=/dev/null/a/x", new java.io.ByteArrayInputStream(big), () -> true);
+        ok("tidak bisa ditulis: ketahuan, tidak macet", r.code != 0);
         long t = System.nanoTime();
         r = run("sleep 30", 1, null);
         ok("batas waktu", r.code == 124 && System.nanoTime() - t < 6e9 && r.told().contains("batas waktu"));

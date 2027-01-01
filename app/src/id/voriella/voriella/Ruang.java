@@ -140,8 +140,12 @@ final class Ruang {
     }
 
     LinuxRun run(String line, String folder, int seconds, String given) throws IOException, InterruptedException {
+        return run(line, folder, seconds, given, null);
+    }
+
+    LinuxRun run(String line, String folder, int seconds, String given, java.io.InputStream feed) throws IOException, InterruptedException {
         if (!on()) throw new Trouble(Kata.t("Ubuntu mati."));
-        return LinuxRun.run(port, token, line, folder, seconds, given, this::running);
+        return LinuxRun.run(port, token, line, folder, seconds, given, feed, this::running);
     }
 
     /** Port lain yang boleh dibuka di HP (AsistenPort). Di luar root, jadi tidak terjangkau dari dalam. */

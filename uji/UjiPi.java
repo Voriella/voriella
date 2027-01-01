@@ -300,6 +300,16 @@ public final class UjiPi {
         ok("langganan ChatGPT: " + w + ", token " + refused, w == null && ran.equals(List.of("Galeri")) && shown.toString().contains("Selesai GPT") && keys.get(keys.size() - 1).startsWith("/v1/responses null Bearer BARU"));
         ok("isian langganan: " + sent.opt("reasoning") + " " + sent.keySet(), !sent.getBoolean("store") && sent.getBoolean("stream") && !sent.has("max_output_tokens") && !sent.has("prompt_cache_retention") && sent.getString("model").equals("gpt-uji-baru"));
         ok("token tidak ada di ruangnya", sh("cat /proc/[0-9]*/environ /proc/[0-9]*/cmdline 2>/dev/null | tr '\\0' ' ' | grep -c 'BAR[U]'; grep -rlw BAR[U] /voriella /run 2>/dev/null | wc -l").trim().equals("0\n0"));
+        p.close();
+        p = pi("layar-71", plan, tools);
+        need[0] = 0;
+        Lampiran photo = new Lampiran("a.jpg", "image/jpeg", 9, null, java.util.Base64.getDecoder().decode(JPEG), null);
+        w = p.ask(plan, tools, SCREEN, "ini apa?", List.of(photo));
+        String sees = asked.get(asked.size() - 1).getJSONArray("input").toString();
+        ok("foto pengguna sampai ke model: " + w, w == null && sees.split("input_image", -1).length == 2 && sees.contains("ini apa?") && sees.replace("\\/", "/").contains("data:image/jpeg;base64,"));
+        for (int i = 0; i < 4; i++) w = p.ask(plan, tools, SCREEN, "lagi " + i, List.of(photo));
+        sees = asked.get(asked.size() - 1).getJSONArray("input").toString();
+        ok("foto lama pengguna tidak dikirim ulang: " + w, w == null && sees.split("input_image", -1).length == 4 && sees.split("gambar lama dari pengguna", -1).length == 3);
         // Gambar dari alat sampai ke model, dan hanya tiga yang terbaru.
         need[0] = 6;
         int[] shots = {0};

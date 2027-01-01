@@ -358,6 +358,11 @@ final class AsistenPi {
 
     /** Null bila selesai, atau apa yang salah. */
     String ask(AsistenOtak b, List<AsistenAgen.Alat> tools, AsistenAgen.Layar screen, String question) throws Unborn {
+        return ask(b, tools, screen, question, new java.util.ArrayList<>());
+    }
+
+    /** with: yang bergambar ikut terlihat oleh modelnya. */
+    String ask(AsistenOtak b, List<AsistenAgen.Alat> tools, AsistenAgen.Layar screen, String question, List<Lampiran> with) throws Unborn {
         events.removeIf(e -> !dead);
         trouble = null;
         stuck = 0;
@@ -371,7 +376,11 @@ final class AsistenPi {
         long until = 0;
         Map<String, JSONObject> doing = new java.util.HashMap<>();
         try {
-            pi(new JSONObject().put("id", "tanya").put("type", "prompt").put("message", question));
+            JSONObject prompt = new JSONObject().put("id", "tanya").put("type", "prompt").put("message", question);
+            JSONArray images = new JSONArray();
+            if (b.claude || b.chatgpt) for (Lampiran l : with) if (l.picture != null) images.put(new JSONObject().put("type", "image").put("data", Base64.getEncoder().encodeToString(l.picture)).put("mimeType", "image/jpeg"));
+            if (images.length() > 0) prompt.put("images", images);
+            pi(prompt);
             while (true) {
                 JSONObject e;
                 try {

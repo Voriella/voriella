@@ -31,7 +31,11 @@ final class Riwayat {
 
     synchronized void save(String session, JSONArray items) throws IOException, JSONException {
         String title = "";
-        for (int i = 0; i < items.length() && title.isEmpty(); i++) if (items.getJSONObject(i).optString("j").equals("kamu")) title = items.getJSONObject(i).optString("isi");
+        for (int i = 0; i < items.length() && title.isEmpty(); i++) if (items.getJSONObject(i).optString("j").equals("kamu")) {
+            title = items.getJSONObject(i).optString("isi");
+            JSONArray with = items.getJSONObject(i).optJSONArray("lampiran");
+            if (title.isEmpty() && with != null && with.length() > 0) title = with.getJSONObject(0).optString("nama");
+        }
         if (title.isEmpty()) return;
         title = title.replaceAll("\\s+", " ").trim();
         JSONObject o = new JSONObject().put("sesi", session).put("judul", title.length() > 80 ? title.substring(0, 79) + "…" : title).put("kapan", System.currentTimeMillis()).put("isi", items);
@@ -42,7 +46,24 @@ final class Riwayat {
         File[] all = files();
         if (all.length <= MOST) return;
         java.util.Arrays.sort(all, java.util.Comparator.comparingLong(File::lastModified));
-        for (int i = 0; i < all.length - MOST; i++) all[i].delete();
+        for (int i = 0; i < all.length - MOST; i++) delete(all[i].getName().substring(0, all[i].getName().length() - 5));
+    }
+
+    /** Gambar kecil dari lampiran, di sebelah percakapannya dan terhapus bersamanya. Kembalinya namanya. */
+    synchronized String picture(String session, byte[] jpeg) throws IOException {
+        at(session);
+        dir.mkdirs();
+        for (int n = 1; ; n++) {
+            File f = new File(dir, session + "." + n + ".jpg");
+            if (f.exists()) continue;
+            Files.write(f.toPath(), jpeg);
+            return f.getName();
+        }
+    }
+
+    /** Null bila namanya bukan buatan picture(). */
+    File picture(String name) {
+        return name.matches("layar-[0-9]{1,19}\\.[0-9]{1,6}\\.jpg") ? new File(dir, name) : null;
     }
 
     /** Null bila tidak ada atau rusak. */
@@ -123,6 +144,8 @@ final class Riwayat {
 
     synchronized void delete(String session) {
         at(session).delete();
+        File[] f = dir.listFiles((d, n) -> n.startsWith(session + ".") && n.endsWith(".jpg"));
+        if (f != null) for (File x : f) x.delete();
     }
 
     synchronized void clear() {

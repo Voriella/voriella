@@ -30,6 +30,11 @@ final class LinuxRun {
 
     /** As root, for so many seconds at most. `given`: a variable, NAME=value, or null. Only the beginning of a long output is kept. */
     static LinuxRun run(int port, String token, String line, String folder, int seconds, String given, BooleanSupplier alive) throws IOException, InterruptedException {
+        return run(port, token, line, folder, seconds, given, null, alive);
+    }
+
+    /** feed: masukan programnya, atau null. Programnya harus membacanya sampai habis tanpa banyak keluaran. */
+    static LinuxRun run(int port, String token, String line, String folder, int seconds, String given, java.io.InputStream feed, BooleanSupplier alive) throws IOException, InterruptedException {
         List<String> what = new ArrayList<>(Arrays.asList(token, "jalan", "0", "80", "24", "root", folder, given == null ? "langsung" : "langsung+1"));
         if (given != null) what.add(given.replace("\0", ""));
         what.addAll(Arrays.asList("/usr/bin/timeout", "-k", "3", "" + seconds, "/bin/bash", "-c", line.replace("\0", "")));
@@ -41,8 +46,15 @@ final class LinuxRun {
         try (Socket s = new Socket()) {
             s.connect(new InetSocketAddress(InetAddress.getByAddress(new byte[] {127, 0, 0, 1}), port), 2000);
             s.setSoTimeout(20000);
-            // And no input: 1 is its end.
-            s.getOutputStream().write(ByteBuffer.allocate(9 + all.length).order(ByteOrder.LITTLE_ENDIAN).putInt(all.length).put(all).put((byte) 1).putInt(0).array());
+            s.getOutputStream().write(ByteBuffer.allocate(4 + all.length).order(ByteOrder.LITTLE_ENDIAN).putInt(all.length).put(all).array());
+            byte[] part = new byte[32768];
+            for (int n; feed != null && (n = feed.read(part)) > 0; ) {
+                if (Thread.interrupted()) throw new InterruptedException();
+                if (System.nanoTime() > end) throw new IOException("Linux tidak menjawab.");
+                s.getOutputStream().write(ByteBuffer.allocate(5 + n).order(ByteOrder.LITTLE_ENDIAN).put((byte) 0).putInt(n).put(part, 0, n).array());
+            }
+            // 1 is the end of its input.
+            s.getOutputStream().write(ByteBuffer.allocate(5).order(ByteOrder.LITTLE_ENDIAN).put((byte) 1).putInt(0).array());
             DataInputStream in = new DataInputStream(new BufferedInputStream(s.getInputStream(), 1 << 16));
             while (true) {
                 while (in.available() < 5) {  // closing the socket, on the way out, ends the program
