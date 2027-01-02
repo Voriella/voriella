@@ -71,6 +71,7 @@ The name joins *void* and *Oriella*: light born out of emptiness.
 - **Greet the charger.** As your default assistant, it shows up for a few seconds with the battery level when you plug in an unlocked phone. You can turn this off, or have it on the lock screen too. Describe another animation and it designs that one for you.
 - **Work on a schedule.** It can wake itself up to six times a day to do something you asked for. Some phones delay this until you open the app.
 - **Evolve.** Ask for a change to the app itself and it edits its own source code, tests it, and builds it on your phone. Each result becomes a branch on an evolution tree, where you can switch, grow, or delete branches. The original always stays at the root, and the app returns to it if a change keeps crashing. New releases are merged into your branches, so what you asked for stays. Needs Android 11 and about 1.5 GB of storage.
+- **Suggest its next step.** Turn on **Automatic evolution** and it reviews your recent requests every 1, 3, or 7 days and may suggest one change to itself. Nothing is changed until you agree. It is off by default, and uses your AI service when on.
 - **Update itself.** It checks GitHub for new releases and installs them over Wi-Fi when you are not using it. You can turn this off.
 - **Speak your language.** The app comes in English and Indonesian. Ask for another language and it translates the app itself.
 
@@ -91,6 +92,7 @@ It also has a human form and a spirit form. You choose.
 | ChatGPT | A Go, Plus, Pro, or Business plan. You sign in through your browser, with no API key. |
 | Claude | An Anthropic API key. If the key covers a whole organization, you also need a workspace ID. |
 | Your own server | Any address that speaks the OpenAI chat completions format. |
+| Gemma 4 E2B, on the phone | A one-time 2.5 GB download and a phone with 6 GB of memory or more. It works offline and nothing you say to it leaves the phone. It is a small model with fewer tools: no workspace, no evolving. |
 
 Your use counts toward your ChatGPT plan, or is billed by the service you choose.
 
@@ -163,6 +165,8 @@ It includes or downloads work by others. Their license texts are in [`lisensi`](
 | Silero VAD (`app/suara/silero_vad.onnx.gz`) | [MIT](lisensi/Silero-VAD.txt) |
 | A2UI screen components, their libraries, and Material Icons (`layar`) | [Apache-2.0 and others](lisensi/layar.txt) |
 | Figtree typeface (`app/font`) | [OFL 1.1](app/font/Figtree-OFL.txt) |
+| LiteRT-LM, which runs Gemma (`app/gemma`) | [Apache-2.0](lisensi/LiteRT-LM.txt) |
+| Gemma 4 E2B, downloaded only if you choose it | Apache-2.0 |
 | Pi, the agent engine, downloaded during setup | MIT |
 | Ubuntu, downloaded from ubuntu.com | Each package's own license |
 

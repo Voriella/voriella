@@ -10,6 +10,7 @@ import android.app.job.JobScheduler;
 import android.app.job.JobService;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
@@ -204,6 +205,21 @@ public final class AsistenJadwal extends JobService {
         AsistenPercakapan a = agent;
         if (a != null) a.stop();
         return false;
+    }
+
+    /** Pekerjaannya berhenti di kartu izin sementara aplikasinya ditinggal. false: pengguna tidak mengizinkan pemberitahuan. */
+    static boolean waits(Context c, String what, Intent open) {
+        NotificationManager m = c.getSystemService(NotificationManager.class);
+        m.createNotificationChannel(new NotificationChannel("izin", Kata.t("Menunggu izinmu"), NotificationManager.IMPORTANCE_HIGH));
+        if (!m.areNotificationsEnabled()) return false;
+        m.notify("izin", 1, new Notification.Builder(c, "izin").setSmallIcon(R.drawable.asisten_mikrofon).setContentTitle(Kata.f("{0} menunggu izinmu", AsistenAgen.NAME)).setContentText(what)
+                .setStyle(new Notification.BigTextStyle().bigText(what)).setAutoCancel(true).setOnlyAlertOnce(true)
+                .setContentIntent(PendingIntent.getActivity(c, 3, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build());
+        return true;
+    }
+
+    static void waited(Context c) {
+        c.getSystemService(NotificationManager.class).cancel("izin", 1);
     }
 
     private static void notify(Context c, String what) throws JSONException {

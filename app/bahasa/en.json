@@ -650,6 +650,8 @@
   "Izin lokasi belum diberikan. Buka Setelan HP, Aplikasi, {0}, Izin, Lokasi.": "Location permission is missing. Open phone Settings, Apps, {0}, Permissions, Location.",
   "Lokasi belum didapat. Coba di dekat jendela atau di luar.": "No location yet. Try near a window or outside.",
   "Widgetnya gagal diperbarui.": "The widget could not be updated.",
-  "Izinkan tombol di widget ini membaca lokasi HP?\n\nSetiap kali kamu mengetuknya, lokasi HP diberikan ke program {0} di ruang kerjaku. Program itu bisa memakai internet. Layanan AI tidak menerimanya.": "Allow a button in this widget to read the phone's location?\n\nEach time you tap it, the location is given to the program {0} in my workspace. That program can use the internet. The AI service does not receive it."
+  "Izinkan tombol di widget ini membaca lokasi HP?\n\nSetiap kali kamu mengetuknya, lokasi HP diberikan ke program {0} di ruang kerjaku. Program itu bisa memakai internet. Layanan AI tidak menerimanya.": "Allow a button in this widget to read the phone's location?\n\nEach time you tap it, the location is given to the program {0} in my workspace. That program can use the internet. The AI service does not receive it.",
+  "Menunggu izinmu": "Waiting for your permission",
+  "{0} menunggu izinmu": "{0} is waiting for your permission"
  }
 }

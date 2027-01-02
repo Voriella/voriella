@@ -70,6 +70,8 @@ public class AsistenActivity extends Dasar {
     private SynchronousQueue<Boolean> waiting;
     private Lembar card;
     private boolean dying;
+    private static boolean unheard;  // ada kartu yang tidak bisa dikabarkan karena izinnya belum ada
+    private String asked;  // judul kartu yang menunggu jawaban
     private static boolean askedToTell;  // sekali tiap aplikasinya hidup: ditutup tanpa dijawab, permintaannya akan muncul lagi terus
     private volatile boolean front;
     private boolean aloud, spoken;  // aloud: jawabannya dibacakan
@@ -317,6 +319,7 @@ public class AsistenActivity extends Dasar {
     protected void onResume() {
         super.onResume();
         front = true;
+        if (asked != null) AsistenJadwal.waited(this);
         if (!small()) inFront = true;
         AsistenJadwal.arm(this);
         Perbarui.arm(this);
@@ -325,7 +328,7 @@ public class AsistenActivity extends Dasar {
         Tangan.tidy(this);
         if (!small()) GantiActivity.revive(this);
         // Tanpa izin ini kabar dari jadwalnya tidak terlihat; baru diminta sesudah ada jadwal.
-        if (Build.VERSION.SDK_INT >= 33 && !askedToTell && (AsistenJadwal.any(this) || Renungan.every(this) > 0) && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+        if (Build.VERSION.SDK_INT >= 33 && !askedToTell && (unheard || AsistenJadwal.any(this) || Renungan.every(this) > 0) && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             askedToTell = true;
             requestPermissions(new String[] {android.Manifest.permission.POST_NOTIFICATIONS}, 0);
         }
@@ -460,6 +463,7 @@ public class AsistenActivity extends Dasar {
     @Override
     protected void onStop() {
         super.onStop();
+        if (asked != null && !isFinishing() && !isChangingConfigurations()) nudge();
         // Ditinggal ke aplikasi lain: panggilan berikutnya mulai dari awal.
         if (small() && agent == null && !isFinishing()) finishAndRemoveTask();
     }
@@ -1267,9 +1271,18 @@ public class AsistenActivity extends Dasar {
         if (cut >= 0) card.text(what.substring(cut + 2));
         if (verb.equals("Bunuh")) pet.mood(Karakter.ANGRY);
         card.show();
+        asked = cut < 0 ? what : what.substring(0, cut);
+        if (!front) nudge();
+    }
+
+    /** Kartunya tidak terlihat: dikabari, supaya tidak terasa macet. Isinya hanya judul kartu itu. */
+    private void nudge() {
+        if (!AsistenJadwal.waits(this, asked, new Intent(this, getClass()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))) unheard = true;
     }
 
     private void reply(boolean yes) {
+        if (asked != null) AsistenJadwal.waited(this);
+        asked = null;
         SynchronousQueue<Boolean> q = waiting;
         waiting = null;
         if (card != null) card.close();
