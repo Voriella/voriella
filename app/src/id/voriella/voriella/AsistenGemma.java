@@ -208,7 +208,7 @@ final class AsistenGemma implements AsistenPercakapan {
         if (a >= 0 && z > a) m = notes.substring(a + 12, z).trim();
         if (m.equals("(masih kosong)")) m = "";
         if (m.length() > MEMORY) m = m.substring(0, MEMORY);
-        return "Kamu " + AsistenAgen.NAME + ", asisten di HP Android pengguna. Bicaramu hangat dan singkat, dalam bahasa pengguna. Sekarang " + now + "."
+        return "Kamu " + AsistenAgen.NAME + ", asisten di HP Android pengguna. Bicaramu hangat dan singkat, dalam bahasa pengguna. Sekarang " + now + ". " + WaktuKata.days(java.time.LocalDate.now()) + "."
                 + (m.isEmpty() ? "" : " Yang kamu ingat tentang pengguna: " + m + "\n")
                 + " Pakai alat bila permintaannya perlu tindakan atau keadaan HP yang sebenarnya; selain itu jawab langsung. Bila keterangannya kurang, tanyakan. "
                 + "Yang tidak bisa kamu kerjakan, katakan apa adanya. Alat hanya jalan bila dipanggil: jangan berkata sudah atau akan mengerjakan tanpa memanggilnya. "

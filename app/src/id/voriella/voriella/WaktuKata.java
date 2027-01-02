@@ -1,6 +1,7 @@
 package id.voriella.voriella;
 
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.YearMonth;
@@ -17,6 +18,15 @@ final class WaktuKata {
     private static final String PART = "(pagi|siang|sore|petang|malam|subuh|dini hari|am|pm|a\\.m\\.|p\\.m\\.|in the morning|in the afternoon|in the evening|at night)";
 
     private WaktuKata() { }
+
+    /** Hari di sekitar hari ini, sudah jadi: model kecil sering salah bila menghitungnya sendiri. */
+    static String days(LocalDate today) {
+        String[] name = {"Kemarin", "Hari ini", "Besok", "Lusa"};
+        java.time.format.DateTimeFormatter f = java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", new java.util.Locale("id"));
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < 9; i++) b.append(i == 0 ? "" : ", ").append(i < 4 ? name[i] : i - 1 + " hari lagi").append(" ").append(f.format(today.plusDays(i - 1)));
+        return b.toString();
+    }
 
     private static String plain(String s) {
         s = " " + s.toLowerCase(Locale.ROOT).replaceAll("[,!?]", " ").replaceAll("\\s+", " ").trim() + " ";

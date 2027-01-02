@@ -15,6 +15,9 @@ final class UjiWaktu {
         for (String w : new String[] {"sekarang", "besok", "nanti", "", "jam 99", "tanggal 40 jam 8"}) same(w, "" + WaktuKata.when(w, now), "null");
         same("tanggal 31 dari Februari", "" + WaktuKata.when("tanggal 31 jam 8 pagi", LocalDateTime.of(2027, 2, 1, 9, 0)), "2027-03-31T08:00");
         same("29 februari", "" + WaktuKata.when("29 februari 2027 jam 8 pagi", now), "null");
+        String days = WaktuKata.days(java.time.LocalDate.of(2026, 12, 31));
+        same("awal hari di sekitarnya", days.substring(0, days.indexOf(", 3 hari")), "Kemarin Rabu 30 Desember 2026, Hari ini Kamis 31 Desember 2026, Besok Jumat 1 Januari 2027, Lusa Sabtu 2 Januari 2027");
+        same("akhirnya seminggu lagi", days.substring(days.lastIndexOf(", ") + 2), "7 hari lagi Kamis 7 Januari 2027");
         Object[][] span = {{"10 menit", 600}, {"satu setengah jam", 5400}, {"1 jam setengah", 5400}, {"2 jam setengah", 9000}, {"setengah jam", 1800}, {"90 detik", 90}, {"dua puluh lima menit", 1500}, {"1 jam 15 menit", 4500},
                 {"sejam", 3600}, {"semenit", 60}, {"an hour", 3600}, {"5 minutes", 300}, {"lima belas menit", 900}, {"sebentar", 0}};
         for (Object[] s : span) same((String) s[0], "" + WaktuKata.span((String) s[0]), "" + s[1]);
