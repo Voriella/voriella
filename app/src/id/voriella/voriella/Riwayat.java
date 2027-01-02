@@ -29,7 +29,12 @@ final class Riwayat {
         return new File(dir, session + ".json");
     }
 
-    synchronized void save(String session, JSONArray items) throws IOException, JSONException {
+    void save(String session, JSONArray items) throws IOException, JSONException {
+        save(session, items, false);
+    }
+
+    /** local: pernah dijawab Gemma, jadi isinya tidak boleh ikut keluar dari HP tanpa diminta. */
+    synchronized void save(String session, JSONArray items, boolean local) throws IOException, JSONException {
         String title = "";
         for (int i = 0; i < items.length() && title.isEmpty(); i++) if (items.getJSONObject(i).optString("j").equals("kamu")) {
             title = items.getJSONObject(i).optString("isi");
@@ -39,6 +44,7 @@ final class Riwayat {
         if (title.isEmpty()) return;
         title = title.replaceAll("\\s+", " ").trim();
         JSONObject o = new JSONObject().put("sesi", session).put("judul", title.length() > 80 ? title.substring(0, 79) + "…" : title).put("kapan", System.currentTimeMillis()).put("isi", items);
+        if (local) o.put("lokal", true);
         File f = at(session), part = new File(f.getPath() + ".baru");
         dir.mkdirs();
         Files.write(part.toPath(), o.toString().getBytes(StandardCharsets.UTF_8));

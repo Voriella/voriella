@@ -122,6 +122,7 @@ public final class AsistenJadwal extends JobService {
 
     @Override
     public boolean onStartJob(JobParameters p) {
+        if (p.getJobId() == Renungan.JOB) return Renungan.start(this, p);
         JSONObject due = null;
         synchronized (LOCK) {
             if (!on(this) || AsistenSetelan.gemma(this) || !AsistenSetelan.ready(this) || spent(this) >= DAILY) return done();
@@ -194,6 +195,10 @@ public final class AsistenJadwal extends JobService {
 
     @Override
     public boolean onStopJob(JobParameters p) {
+        if (p.getJobId() == Renungan.JOB) {
+            Renungan.stop();
+            return false;
+        }
         AsistenPercakapan a = agent;
         if (a != null) a.stop();
         return false;

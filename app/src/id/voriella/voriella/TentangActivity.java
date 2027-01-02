@@ -217,6 +217,7 @@ public final class TentangActivity extends Dasar {
         if (android.os.Build.VERSION.SDK_INT >= 30) {
             Pohon.Titik t = new Pohon(getFilesDir()).get(new Pohon(getFilesDir()).active());
             put(look.row(R.drawable.asisten_mekar, look.accent, Kata.t("Pohon evolusi"), t == null ? Kata.f("{0} mengubah kode aplikasinya sendiri", AsistenAgen.NAME) : Kata.f("Memakai {0}", t.name), next(), v -> startActivity(new Intent(this, PohonActivity.class))));
+            put(look.row(R.drawable.asisten_ubah, look.rose, Kata.t("Evolusi otomatis"), PohonActivity.automatic(this), next(), v -> PohonActivity.settings(this, this::draw)));
         }
         boolean watched = self.watched();
         put(look.lead(look.toggle(Kata.t("Pantauan dari komputer"), Kata.t("Lewat adb"), watched, v -> {
@@ -339,6 +340,7 @@ public final class TentangActivity extends Dasar {
         sheet(Kata.t("Hapus ingatan dan ruang kerja?")).text(Kata.f("{0} akan lupa semuanya: catatan, percakapan, alat dan layar buatannya beserta isinya, jadwal, pohon evolusi, dan cadangannya. Ini tidak bisa dibatalkan. Berkas dan aplikasi lain tidak tersentuh.", AsistenAgen.NAME)).quiet(Kata.t("Jangan hapus"), null).main(Kata.t("Hapus semua"), () -> later(() -> {
             AsistenDiri.get(this).forget();
             AsistenJadwal.clear(this);
+            Renungan.clear(this);
             new LayarBerkas(getFilesDir()).clear();
             AsistenIsiDaya.files(this).clear();
             new Riwayat(getFilesDir()).clear();

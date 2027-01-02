@@ -624,6 +624,27 @@
   "Pakai Gemma": "Use Gemma",
   "Penyimpanan HP tidak bisa dibuka.": "The phone's storage cannot be opened.",
   "Sedang diunduh: {0}%. Unduhannya lanjut di latar selama ada Wi-Fi.": "Downloading: {0}%. It continues in the background while on Wi-Fi.",
-  "Tulis di kalender untuk {0}?\n\n{1}": "Add to your calendar for {0}?\n\n{1}"
+  "Tulis di kalender untuk {0}?\n\n{1}": "Add to your calendar for {0}?\n\n{1}",
+  "Ada usulan, menunggu jawabanmu": "A suggestion is waiting for your answer",
+  "Berhenti selama memakai Gemma": "Paused while using Gemma",
+  "Dipakai sekarang": "In use now",
+  "Evolusi memerlukan layanan AI di internet. Pilih dulu di Dirinya, Layanan AI.": "Evolving needs an AI service on the internet. Choose one first under About it, AI service.",
+  "Evolusi otomatis": "Automatic evolution",
+  "Jangan usulkan lagi": "Don't suggest this again",
+  "Mati": "Off",
+  "Matikan": "Turn off",
+  "Mengusulkan evolusi": "Suggesting an evolution",
+  "Menunggu layanan AI dipilih": "Waiting for an AI service",
+  "Perlu beberapa menit. Kamu dikabari bila ada usulan.": "Takes a few minutes. You'll be told if there is a suggestion.",
+  "Sedang meninjau": "Reviewing now",
+  "Setuju": "Agree",
+  "Tiap hari": "Every day",
+  "Tiap minggu": "Every week",
+  "Tiap {0} hari": "Every {0} days",
+  "Tinjau sekarang": "Review now",
+  "Usulan evolusi, menunggu jawabanmu": "Evolution suggestion, waiting for your answer",
+  "Yang berubah: {0}": "What changes: {0}",
+  "{0} meninjau sendiri apakah aplikasinya perlu berubah supaya cocok dengan kebiasaanmu. Ia membaca ingatannya dan pesan-pesanmu sejak tinjauan terakhir, memeriksa versi baru, dan mencari cara yang lebih baik di internet.\n\nHasilnya paling banyak satu usulan. Kode baru diubah sesudah kamu setuju, dan hasilnya baru dipakai sesudah kamu memilihnya.\n\nTinjauan memakai kuota layanan AI-mu, dan pesan-pesan itu dikirim ke sana. Percakapan dengan Gemma tidak ikut dikirim.": "{0} reviews on its own whether the app should change to fit your habits. It reads its memory and your messages since the last review, checks for new versions, and looks for better ways on the internet.\n\nThe result is at most one suggestion. Code changes only after you agree, and the result is used only after you choose it.\n\nReviews use your AI service's quota, and those messages are sent there. Conversations with Gemma are not sent.",
+  "{0} punya usulan": "{0} has a suggestion"
  }
 }

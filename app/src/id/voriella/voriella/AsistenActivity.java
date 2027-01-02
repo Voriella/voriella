@@ -63,6 +63,7 @@ public class AsistenActivity extends Dasar {
     private TextView name, status, answer;
     private boolean home;  // beranda, belum ada percakapan
     private JSONArray history = new JSONArray(), items = new JSONArray();
+    private boolean local;  // pernah dijawab Gemma
     private JSONObject said;  // jawaban yang sedang ditulis, di items
     private KartuLangkah steps;
     private AsistenPercakapan agent;  // yang sedang bekerja
@@ -87,6 +88,13 @@ public class AsistenActivity extends Dasar {
     static void go(String session, String words) {
         next = session == null ? NEW : session;
         seek = words;
+    }
+
+    /** Percakapan baru yang langsung dikirim: pengguna sudah menyetujui isinya di layar lain. */
+    static void send(Context c, String what) {
+        go(null);
+        LayarActivity.tapped = new String[] {what, what};
+        c.startActivity(new Intent(c, AsistenActivity.class));
     }
 
     private static String seek;
@@ -312,10 +320,11 @@ public class AsistenActivity extends Dasar {
         if (!small()) inFront = true;
         AsistenJadwal.arm(this);
         Perbarui.arm(this);
+        Renungan.arm(this);
         if (!small()) evolved();
         Tangan.tidy(this);
         // Tanpa izin ini kabar dari jadwalnya tidak terlihat; baru diminta sesudah ada jadwal.
-        if (Build.VERSION.SDK_INT >= 33 && !askedToTell && AsistenJadwal.any(this) && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+        if (Build.VERSION.SDK_INT >= 33 && !askedToTell && (AsistenJadwal.any(this) || Renungan.every(this) > 0) && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             askedToTell = true;
             requestPermissions(new String[] {android.Manifest.permission.POST_NOTIFICATIONS}, 0);
         }
@@ -688,6 +697,7 @@ public class AsistenActivity extends Dasar {
         history = new JSONArray();
         items = new JSONArray();
         session = "layar-" + System.currentTimeMillis();
+        local = false;
         answer = null;
         steps = null;
         welcome();
@@ -707,6 +717,7 @@ public class AsistenActivity extends Dasar {
         fresh();
         begin();
         session = which;
+        local = o.optBoolean("lokal");
         items = o.optJSONArray("isi");
         for (int i = 0; i < items.length(); i++) {
             JSONObject x = items.optJSONObject(i);
@@ -769,7 +780,7 @@ public class AsistenActivity extends Dasar {
     private void save() {
         try {
             if (said != null) said.put("isi", raw.toString());
-            new Riwayat(getFilesDir()).save(session, items);
+            new Riwayat(getFilesDir()).save(session, items, local);
         } catch (IOException | JSONException e) {
             Log.w("Voriella", "voriella: riwayat", e);
         }
@@ -1097,6 +1108,7 @@ public class AsistenActivity extends Dasar {
         if (with.removeAll(bring)) tray();
         JSONArray before = brain == null ? copy(items) : null;
         mine(q, kept);
+        local |= brain == null;
         JSONObject me = keep("kamu", q);
         try {
             if (kept.length() > 0) me.put("lampiran", kept);
@@ -1325,6 +1337,7 @@ public class AsistenActivity extends Dasar {
         Pohon tree = new Pohon(getFilesDir());
         String bad = tree.failed();
         if (bad != null) sheet(Kata.t("Kembali ke yang asli")).text(Kata.f("“{0}” dua kali berhenti sendiri saat dibuka, jadi sekarang yang dipakai {1} yang asli. Ingatan dan percakapannya tetap ada. Minta {1} memperbaikinya, atau pilih titik lain di pohon evolusi.", bad, AsistenAgen.NAME)).main(Kata.t("Tutup"), null).show();
+        else if (agent == null && Renungan.unseen(this)) PohonActivity.proposal(this, null);
         int id = tree.active();
         Pohon.Titik t = tree.get(id);
         java.io.File f = tree.picture(id);

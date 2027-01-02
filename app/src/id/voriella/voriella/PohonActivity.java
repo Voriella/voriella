@@ -3,6 +3,7 @@ package id.voriella.voriella;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Outline;
+import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewOutlineProvider;
@@ -18,6 +19,9 @@ import java.util.Date;
 
 /** Pohon evolusi: memilih yang dipakai, menumbuhkan cabang, mengubah, dan menghapus. */
 public final class PohonActivity extends Dasar {
+    static final String PROPOSAL = "usulan";
+
+    private LinearLayout box;
     private Pohon tree;
     private PohonView view;
     private TextView hint;
@@ -51,7 +55,96 @@ public final class PohonActivity extends Dasar {
         hint.setGravity(android.view.Gravity.CENTER);
         hint.setPadding(look.dp(32), look.dp(6), look.dp(32), look.dp(18));
         root.addView(hint);
+        if (Renungan.can()) {
+            box = look.box();
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+            p.setMargins(look.dp(16), 0, look.dp(16), look.dp(16));
+            root.addView(box, p);
+        }
         draw(true);
+        if (saved == null && getIntent().getBooleanExtra(PROPOSAL, false)) proposal(this, this::automatic);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        automatic();
+        Renungan.watching = this::automatic;
+    }
+
+    @Override
+    protected void onPause() {
+        Renungan.watching = null;
+        super.onPause();
+    }
+
+    private void automatic() {
+        if (box == null) return;
+        box.removeAllViews();
+        org.json.JSONObject o = Renungan.proposal(this);
+        if (o != null) {
+            box.addView(look.row(R.drawable.asisten_mekar, look.accent, o.optString("judul"), Kata.t("Usulan evolusi, menunggu jawabanmu"), null, v -> proposal(this, this::automatic)));
+            box.addView(look.rule());
+        }
+        box.addView(look.row(R.drawable.asisten_ubah, look.rose, Kata.t("Evolusi otomatis"), automatic(this), null, v -> settings(this, this::automatic)));
+    }
+
+    // ---- Evolusi otomatis ----
+
+    private static String often(int days) {
+        return days == 1 ? Kata.t("Tiap hari") : days == 7 ? Kata.t("Tiap minggu") : Kata.f("Tiap {0} hari", days);
+    }
+
+    static String automatic(Context c) {
+        int n = Renungan.every(c);
+        return n == 0 ? Kata.t("Mati") : Renungan.proposal(c) != null ? Kata.t("Ada usulan, menunggu jawabanmu") : !AsistenSetelan.ready(c) ? Kata.t("Menunggu layanan AI dipilih") : AsistenSetelan.gemma(c) ? Kata.t("Berhenti selama memakai Gemma") : Renungan.running() ? Kata.t("Sedang meninjau") : often(n);
+    }
+
+    static void settings(Dasar a, Runnable then) {
+        int now = Renungan.every(a);
+        Lembar l = a.sheet(Kata.t("Evolusi otomatis")).text(Kata.f("{0} meninjau sendiri apakah aplikasinya perlu berubah supaya cocok dengan kebiasaanmu. Ia membaca ingatannya dan pesan-pesanmu sejak tinjauan terakhir, memeriksa versi baru, dan mencari cara yang lebih baik di internet.\n\nHasilnya paling banyak satu usulan. Kode baru diubah sesudah kamu setuju, dan hasilnya baru dipakai sesudah kamu memilihnya.\n\nTinjauan memakai kuota layanan AI-mu, dan pesan-pesan itu dikirim ke sana. Percakapan dengan Gemma tidak ikut dikirim.", AsistenAgen.NAME));
+        for (int n : Renungan.EVERY) l.choice(often(n), n == now ? Kata.t("Dipakai sekarang") : null, () -> {
+            Renungan.set(a, n);
+            if (then != null) then.run();
+        });
+        if (now > 0 && Renungan.proposal(a) == null && !Renungan.running() && !AsistenSetelan.gemma(a) && AsistenSetelan.ready(a)) l.choice(Kata.t("Tinjau sekarang"), Kata.t("Perlu beberapa menit. Kamu dikabari bila ada usulan."), () -> Renungan.now(a));
+        if (now > 0) l.choice(Kata.t("Matikan"), null, () -> {
+            Renungan.set(a, 0);
+            if (then != null) then.run();
+        });
+        l.main(Kata.t("Tutup"), null).show();
+    }
+
+    /** Isinya ditampilkan utuh: itulah yang dikerjakan bila disetujui. */
+    static void proposal(Dasar a, Runnable then) {
+        org.json.JSONObject o = Renungan.proposal(a);
+        if (o == null) return;
+        Renungan.seen(a);
+        Pohon tree = new Pohon(a.getFilesDir());
+        int id = o.optInt("titik");
+        Pohon.Titik t = tree.get(id);
+        if (id != 0 && t == null) {
+            Renungan.answered(a, false);  // titik asalnya sudah dihapus
+            if (then != null) then.run();
+            return;
+        }
+        String v = Perbarui.version(a), what = o.optString("perubahan"), name = t == null ? Kata.f("{0} yang asli", AsistenAgen.NAME) : t.name;
+        String send = (o.optString("cara").equals("gabung") ? Kata.f("Gabungkan versi {0} ke “{1}” (titik {2}). Semua yang pernah kuminta harus tetap ada.", v, name, id)
+                : id == 0 ? Kata.t("Evolusikan dirimu dari yang asli: ") : Kata.f("Evolusikan dirimu dari “{0}” (titik {1}): ", name, id)).trim() + "\n\n" + what;
+        a.sheet(o.optString("judul")).text(o.optString("alasan")).text(Kata.f("Yang berubah: {0}", what))
+                .choice(Kata.t("Jangan usulkan lagi"), null, () -> {
+                    Renungan.answered(a, true);
+                    if (then != null) then.run();
+                }).quiet(Kata.t("Nanti"), null).main(Kata.t("Setuju"), () -> {
+                    if (a.busy()) return;
+                    if (!AsistenSetelan.ready(a) || AsistenSetelan.gemma(a)) {
+                        a.say(Kata.t("Evolusi memerlukan layanan AI di internet. Pilih dulu di Dirinya, Layanan AI."));
+                        return;
+                    }
+                    Renungan.answered(a, false);
+                    AsistenActivity.send(a, send);
+                    if (a instanceof PohonActivity) a.finish();
+                }).show();
     }
 
     private void aim() {
