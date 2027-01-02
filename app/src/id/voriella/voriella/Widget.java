@@ -282,23 +282,49 @@ public abstract class Widget extends AppWidgetProvider {
     // ---- Ketukan ----
 
     private static void tapped(Context c, Intent i) throws IOException, JSONException {
+        JSONObject run = applied(c, i);
+        if (run == null) return;
+        String name = i.getStringExtra("nama");
+        if (run.has("jalankan")) later(c, name, run);
+        if (run.optBoolean("segarkan")) refresh(c, files(c).read(name), true);
+    }
+
+    /** Ketukan yang programnya perlu lokasi. Selesai sesudah hasilnya tampil; pesan untuk pengguna bila gagal, atau null. */
+    static String located(Context c, Intent i, java.util.concurrent.Callable<JSONObject> place) throws Exception {
+        JSONObject run = BRUSH.submit(() -> applied(c, i)).get();
+        if (run == null || !run.has("jalankan")) return null;
+        String name = i.getStringExtra("nama"), wrong;
+        run.remove("lokasi");
+        try {
+            JSONObject in = run.optJSONObject("masukan");
+            run.put("masukan", (in == null ? new JSONObject() : in).put("lokasi", place.call()));
+            wrong = TOOLS.submit(() -> run(c, name, run)).get();
+        } catch (IOException e) {
+            wrong = e.getMessage();
+            live(c, name, run.optString("ke"), null, wrong);
+        }
+        all(c, name);
+        return wrong;
+    }
+
+    /** Mengubah datanya menurut ketukan. Hasilnya yang masih harus dijalankan, atau null. */
+    private static JSONObject applied(Context c, Intent i) throws IOException, JSONException {
         String name = i.getStringExtra("nama");
         LayarBerkas f = files(c);
         JSONObject d = name == null ? null : f.read(name);
         if (d == null || d.optLong("versi") != i.getLongExtra("versi", 0)) {
             all(c, name);
-            return;
+            return null;
         }
         JSONObject had = new JSONObject(d.toString());
         JSONObject run = WidgetRancangan.tap(d, WidgetRancangan.env(d, live(c, name), LayarWeb.phone(c), System.currentTimeMillis()), i.getStringExtra("letak"), i.getStringExtra("baris"), i.getIntExtra("tanda", 0));
         if (run == null) {
             all(c, name);
-            return;
+            return null;
         }
         if (!had.getJSONObject("data").toString().equals(d.getJSONObject("data").toString())) f.data(name, d.getLong("versi"), d.getJSONObject("data"));
         all(c, name);
-        if (run.has("jalankan")) later(c, name, run);
-        if (run.optBoolean("segarkan")) refresh(c, d, true);
+        return run;
     }
 
     // ---- Menampilkan ----
@@ -405,8 +431,10 @@ public abstract class Widget extends AppWidgetProvider {
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
         Intent open = t.does.has("layar") ? LayarActivity.of(c, t.does.optString("layar")) : t.does.has("tanya") ? AsistenActivity.of(c, t.does.optString("tanya")) : null;
         if (open != null) return PendingIntent.getActivity(c, 0, open.setData(at).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags);
-        return PendingIntent.getBroadcast(c, 0, new Intent(c, Ketuk.class).setAction(TAP).setData(at).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).putExtra("nama", d.optString("nama")).putExtra("versi", d.optLong("versi"))
-                .putExtra("letak", t.path).putExtra("baris", t.rows).putExtra("tanda", t.mark), flags);
+        boolean place = t.does.optBoolean("lokasi");
+        Intent tap = new Intent(c, place ? WidgetLokasi.class : Ketuk.class).setAction(TAP).setData(at).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).putExtra("nama", d.optString("nama")).putExtra("versi", d.optLong("versi"))
+                .putExtra("letak", t.path).putExtra("baris", t.rows).putExtra("tanda", t.mark);
+        return place ? PendingIntent.getForegroundService(c, 0, tap, flags) : PendingIntent.getBroadcast(c, 0, tap, flags);
     }
 
     /** Android sendiri yang bertanya kepada pengguna. false: launchernya tidak bisa. Harus selagi aplikasi ini di depan. */

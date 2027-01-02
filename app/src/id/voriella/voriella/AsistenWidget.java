@@ -126,8 +126,25 @@ final class AsistenWidget {
                 return (in.has("judul") ? Kata.f("Merancang widget {0}", in.optString("judul")) : Kata.t("Mengubah widget"));
             }
 
+            /** Hanya bila ada program yang baru kali ini diberi lokasi. */
+            @Override
+            String asks(JSONObject in) throws Exception {
+                java.util.Set<String> now = WidgetRancangan.placed(in.opt("gambar"));
+                if (now.isEmpty()) return null;
+                JSONObject was = Widget.files(c).read(in.getString("nama"));
+                if (was != null) now.removeAll(WidgetRancangan.placed(was.opt("gambar")));
+                return now.isEmpty() ? null : Kata.f("Izinkan tombol di widget ini membaca lokasi HP?\n\nSetiap kali kamu mengetuknya, lokasi HP diberikan ke program {0} di ruang kerjaku. Program itu bisa memakai internet. Layanan AI tidak menerimanya.", String.join(", ", now));
+            }
+
+            @Override
+            String verb(JSONObject in) {
+                return "Izinkan";
+            }
+
             @Override
             String run(JSONObject in) throws Exception {
+                if (!WidgetRancangan.placed(in.opt("gambar")).isEmpty() && !AsistenLokasi.allowed(c))
+                    throw new IOException("Izin lokasi Android belum ada. Pakai alat lokasi sekali dulu supaya Android menanyakannya kepada pengguna, lalu ulangi.");
                 JSONObject was = Widget.files(c).read(in.getString("nama"));
                 if (was == null) Widget.files(c).fresh(in);
                 return keep(c, whole(c, was, in), was, this);

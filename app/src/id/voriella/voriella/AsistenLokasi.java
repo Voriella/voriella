@@ -23,7 +23,7 @@ import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-/** Lokasi HP, hanya saat diminta, hanya selagi aplikasinya di depan, dan hanya sesudah pengguna mengizinkan di kartu. Tidak ada yang dicatat. */
+/** Lokasi HP, hanya saat diminta dan hanya sesudah pengguna mengizinkan di kartu: selagi aplikasinya di depan, atau saat tombol widgetnya diketuk (WidgetLokasi). Tidak ada yang dicatat. */
 final class AsistenLokasi extends AsistenAgen.Alat {
     static final int ASK = 41;
     private static final int LONG = 25_000, GOOD = 25;
@@ -72,12 +72,35 @@ final class AsistenLokasi extends AsistenAgen.Alat {
             if (!may(Manifest.permission.ACCESS_COARSE_LOCATION))
                 throw new IOException("Izin lokasi belum diberikan. Pengguna bisa memberikannya di Setelan HP, Aplikasi, " + AsistenAgen.NAME + ", Izin, Lokasi.");
         }
+        int[] sats = {-1, 0};
         boolean fine = may(Manifest.permission.ACCESS_FINE_LOCATION);
+        Location l = find(a, sats, LONG);
+        String sky = sats[0] < 0 ? "" : "\nSatelit terlihat " + sats[0] + ", dipakai " + sats[1];
+        if (l == null) throw new IOException("Lokasi belum didapat. Di dalam gedung GPS sering tidak menangkap satelit; coba di dekat jendela atau di luar." + sky.replace("\n", " "));
+        return tell(a, l) + sky + (fine ? "" : "\nPengguna hanya mengizinkan lokasi perkiraan.");
+    }
+
+    static boolean allowed(Context c) {
+        return c.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Untuk program di ruangnya, sesudah tombol widget diketuk. */
+    static JSONObject given(Location l) throws org.json.JSONException {
+        JSONObject o = new JSONObject().put("lintang", l.getLatitude()).put("bujur", l.getLongitude())
+                .put("umur", Math.max(0, (SystemClock.elapsedRealtimeNanos() - l.getElapsedRealtimeNanos()) / 1_000_000_000L));
+        if (l.hasAccuracy()) o.put("ketelitian", Math.round(l.getAccuracy()));
+        if (l.hasSpeed()) o.put("kecepatan", Math.round(l.getSpeed() * 36) / 10d);
+        if (l.hasBearing() && l.hasSpeed() && l.getSpeed() > 0.5) o.put("arah", Math.round(l.getBearing()));
+        return o;
+    }
+
+    /** most: milidetik paling lama. sats: satelit yang terlihat dan yang dipakai. Null: tidak didapat. Izinnya sudah ada. */
+    static Location find(Context a, int[] sats, int most) throws IOException, InterruptedException {
+        boolean fine = a.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
         LocationManager m = a.getSystemService(LocationManager.class);
         if (!m.isLocationEnabled()) throw new IOException("Lokasi HP sedang dimatikan. Minta pengguna menyalakannya di panel setelan cepat.");
 
         Location[] best = new Location[1];
-        int[] sats = {-1, 0};
         CountDownLatch good = new CountDownLatch(1);
         LocationListener hear = new LocationListener() {
             @Override
@@ -115,7 +138,7 @@ final class AsistenLokasi extends AsistenAgen.Alat {
         try {
             for (String p : from) m.requestLocationUpdates(p, 500, 0, hear, Looper.getMainLooper());
             if (fine) m.registerGnssStatusCallback(sky, new Handler(Looper.getMainLooper()));
-            good.await(LONG, TimeUnit.MILLISECONDS);
+            good.await(most, TimeUnit.MILLISECONDS);
         } finally {
             m.removeUpdates(hear);
             if (fine) m.unregisterGnssStatusCallback(sky);
@@ -128,9 +151,7 @@ final class AsistenLokasi extends AsistenAgen.Alat {
             Location old = m.getLastKnownLocation(p);
             if (old != null && (l == null || old.getElapsedRealtimeNanos() > l.getElapsedRealtimeNanos())) l = old;
         }
-        String sky2 = sats[0] < 0 ? "" : "\nSatelit terlihat " + sats[0] + ", dipakai " + sats[1];
-        if (l == null) throw new IOException("Lokasi belum didapat. Di dalam gedung GPS sering tidak menangkap satelit; coba di dekat jendela atau di luar." + sky2.replace("\n", " "));
-        return tell(a, l) + sky2 + (fine ? "" : "\nPengguna hanya mengizinkan lokasi perkiraan.");
+        return l;
     }
 
     private static String tell(Context c, Location l) {

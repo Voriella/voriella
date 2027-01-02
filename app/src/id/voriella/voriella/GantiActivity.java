@@ -34,27 +34,47 @@ public final class GantiActivity extends Activity {
         }, 250);
         h.postDelayed(() -> {
             startActivity(new Intent(this, AsistenActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-            listens(true);
+            listens(this, true);
             finish();
             h.postDelayed(() -> {
-                listens(false);
+                listens(this, false);
                 System.exit(0);
             }, 1500);
         }, 700);
     }
 
     /**
-     * Layanan asistennya ikut mati, dan bersamanya karakter di tepi layar. Android menghidupkannya lagi sendiri, tetapi makin lama bila sering terjadi:
-     * diminta begini, ia hidup seketika. Permintaannya dicabut sesudahnya, karena yang menjaganya tetap hidup adalah Android.
+     * Layanan asistennya ikut mati, dan bersamanya karakter di tepi layar; begitu juga Kendalikan HP yang sedang menyala. Android menghidupkannya lagi
+     * sendiri, tetapi makin lama bila sering terjadi, sampai berjam-jam: diminta begini, ia hidup seketika. Permintaannya dicabut sesudahnya, karena yang
+     * menjaganya tetap hidup adalah Android.
      */
-    private void listens(boolean yes) {
-        if (!Panggilan.chosen(this)) return;
-        Intent i = new Intent(this, Panggilan.class);
+    private static void listens(Context c, boolean yes) {
+        if (Panggilan.chosen(c)) ask(c, Panggilan.class, yes);
+        if (Tangan.wanted(c)) ask(c, Tangan.class, yes);
+    }
+
+    private static void ask(Context c, Class<?> what, boolean yes) {
+        Intent i = new Intent(c, what);
         try {
-            if (yes) startService(i);
-            else stopService(i);
+            if (yes) c.startService(i);
+            else c.stopService(i);
         } catch (RuntimeException e) {
-            android.util.Log.w("Voriella", "voriella: layanan asisten", e);  // Android menghidupkannya nanti
+            android.util.Log.w("Voriella", "voriella: layanan", e);  // Android menghidupkannya nanti
         }
+    }
+
+    /** Aplikasinya dibuka, dan layanannya belum juga hidup: karena sebab apa pun prosesnya pernah mati. */
+    static void revive(Context any) {
+        Context c = any.getApplicationContext();
+        Handler h = new Handler(Looper.getMainLooper());
+        h.postDelayed(() -> {
+            boolean ear = Panggilan.chosen(c) && !Panggilan.alive(), hands = Tangan.wanted(c) && !Tangan.on();
+            if (ear) ask(c, Panggilan.class, true);
+            if (hands) ask(c, Tangan.class, true);
+            if (ear || hands) h.postDelayed(() -> {
+                if (ear) ask(c, Panggilan.class, false);
+                if (hands) ask(c, Tangan.class, false);
+            }, 1500);
+        }, 2500);
     }
 }

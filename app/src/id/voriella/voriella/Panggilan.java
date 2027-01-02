@@ -97,6 +97,10 @@ public final class Panggilan extends VoiceInteractionService {
         return c.getSystemService(RoleManager.class).isRoleHeld(RoleManager.ROLE_ASSISTANT);
     }
 
+    static boolean alive() {
+        return self != null;
+    }
+
     static boolean on(Context c) {
         return prefs(c).getBoolean("dengar", false);
     }

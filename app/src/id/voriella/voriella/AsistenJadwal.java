@@ -171,8 +171,10 @@ public final class AsistenJadwal extends JobService {
                 AsistenPercakapan a = agent = self.installed()
                         ? self.new Bicara(this, AsistenSetelan.brain(this), self.tools(this, true), "bangun-" + System.currentTimeMillis(), true, new JSONArray(), none)
                         : new AsistenAgen(AsistenSetelan.brain(this), self.tools(this, true), new JSONArray(), none);
-                wrong = a.ask("Kamu terbangun sendiri oleh jadwalmu “" + o.optString("nama") + "”. Pengguna tidak sedang melihat layar, dan jawaban akhirmu tidak dibacanya: "
-                        + "pakai alat kabari hanya bila ada yang memang perlu diketahuinya.\n\nPesan yang kamu tinggalkan untuk dirimu:\n" + o.optString("pesan"), time(System.currentTimeMillis()), self.notes());
+                try (Terjaga busy = new Terjaga()) {
+                    wrong = a.ask("Kamu terbangun sendiri oleh jadwalmu “" + o.optString("nama") + "”. Pengguna tidak sedang melihat layar, dan jawaban akhirmu tidak dibacanya: "
+                            + "pakai alat kabari hanya bila ada yang memang perlu diketahuinya.\n\nPesan yang kamu tinggalkan untuk dirimu:\n" + o.optString("pesan"), time(System.currentTimeMillis()), self.notes());
+                }
             } catch (Exception e) {
                 wrong = e.toString();
             }

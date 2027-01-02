@@ -148,6 +148,11 @@ final class Ruang {
         return LinuxRun.run(port, token, line, folder, seconds, given, feed, this::running);
     }
 
+    /** Selagi menyala: program yang baru dipasang bisa memutus internetnya. */
+    void mend() throws IOException, InterruptedException {
+        if (on() && LinuxRun.lost(root)) run("rm -f /etc/resolv.conf && printf '" + LinuxRun.NAMES.replace("\n", "\\n") + "' > /etc/resolv.conf", "/", 15, null);
+    }
+
     /** Port lain yang boleh dibuka di HP (AsistenPort). Di luar root, jadi tidak terjangkau dari dalam. */
     File ports() {
         return new File(dir, "port-hp");
@@ -218,7 +223,7 @@ final class Ruang {
             int code = wait(tar);
             if (code != 0 || !new File(made, "usr/bin/bash").isFile() || !new File(made, "usr/bin/perl").isFile())
                 throw new Trouble(Kata.f("Ubuntu tidak bisa dibongkar ({0}): {1}", code, tail()));
-            write(new File(made, "etc/resolv.conf"), "nameserver 1.1.1.1\nnameserver 8.8.8.8\n");
+            write(new File(made, "etc/resolv.conf"), LinuxRun.NAMES);
             write(new File(made, "etc/hostname"), ALONE + "\n");
             write(new File(made, "etc/hosts"), "127.0.0.1 localhost " + ALONE + "\n");
             if (!made.renameTo(root)) throw new IOException("rename " + made);
@@ -302,6 +307,11 @@ final class Ruang {
         File init = new File(root, "init"), part = new File(root, "init.new");
         Files.copy(new File(libs, "liblinuxagen.so").toPath(), part.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         if (!part.setExecutable(true, false) || !part.renameTo(init)) throw new IOException("init");
+        if (LinuxRun.lost(root)) {
+            File names = new File(root, "etc/resolv.conf");
+            Files.deleteIfExists(names.toPath());
+            write(names, LinuxRun.NAMES);
+        }
 
         try (ServerSocket free = new ServerSocket(0, 1, InetAddress.getByAddress(new byte[] {127, 0, 0, 1}))) {
             port = free.getLocalPort();

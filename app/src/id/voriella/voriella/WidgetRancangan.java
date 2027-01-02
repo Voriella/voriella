@@ -50,7 +50,7 @@ final class WidgetRancangan {
     private static final Set<String> NUMBERS = new HashSet<>(Arrays.asList("x y buram putar skala kabur w h sudut tebal r dari sapu ukuran lebar baris jarak maks dx dy kolom".split(" ")));
     private static final Set<String> COLORS = new HashSet<>(Arrays.asList("isi", "garis"));
     private static final Set<String> TEXTS = new HashSet<>(Arrays.asList("d", "teks", "ikon", "nama"));
-    private static final List<String> DOES = Arrays.asList("ubah", "tambah", "hapus", "jalankan", "masukan", "ke", "segarkan", "layar", "tanya");
+    private static final List<String> DOES = Arrays.asList("ubah", "tambah", "hapus", "jalankan", "masukan", "ke", "lokasi", "segarkan", "layar", "tanya");
 
     static final Set<String> ICONS = new HashSet<>(Arrays.asList(("account_circle add arrow_back arrow_forward attach_file calendar_today call camera check close delete download edit error event fast_forward "
             + "fast_rewind favorite favorite_border folder help home info keyboard_control location_on lock lock_open mail menu more_horiz more_vert notifications notifications_off pause payment person "
@@ -406,6 +406,18 @@ final class WidgetRancangan {
         }
     }
 
+    /** Program yang diberi lokasi HP saat tombolnya diketuk. */
+    static java.util.Set<String> placed(Object v) {
+        java.util.Set<String> all = new java.util.TreeSet<>();
+        if (v instanceof JSONArray) for (int k = 0; k < ((JSONArray) v).length(); k++) all.addAll(placed(((JSONArray) v).opt(k)));
+        if (v instanceof JSONObject) {
+            JSONObject o = (JSONObject) v, does = o.optJSONObject("ketuk");
+            if (does != null && does.optBoolean("lokasi")) all.add(does.optString("jalankan"));
+            for (Iterator<String> i = o.keys(); i.hasNext(); ) all.addAll(placed(o.opt(i.next())));
+        }
+        return all;
+    }
+
     private static void does(Object v, String at, List<String> bad) {
         JSONObject o = v instanceof JSONObject ? (JSONObject) v : null;
         if (o == null || o.length() == 0) {
@@ -420,6 +432,8 @@ final class WidgetRancangan {
         if (o.has("ubah") && !(o.opt("ubah") instanceof JSONObject)) bad.add(at + ": ubah harus objek {tempat: nilai}.");
         if (o.has("tambah") && (o.optJSONObject("tambah") == null || !o.optJSONObject("tambah").has("daftar") || !o.optJSONObject("tambah").has("nilai"))) bad.add(at + ": tambah harus {\"daftar\": \"nama\", \"nilai\": …}.");
         if (o.has("jalankan")) program(o, at, bad);
+        if (o.has("lokasi") && (!Boolean.TRUE.equals(o.opt("lokasi")) || !o.has("jalankan") || o.has("masukan") && !(o.opt("masukan") instanceof JSONObject)))
+            bad.add(at + ": lokasi harus true, bersama jalankan dan ke. Bila ada masukan, masukannya harus objek.");
         formulas(v, at, bad);
     }
 
@@ -512,6 +526,7 @@ final class WidgetRancangan {
         }
         Object add = more == null ? null : deep(more.get("nilai"), i);
         if (does.has("jalankan")) run.put("jalankan", does.getString("jalankan")).put("masukan", does.has("masukan") ? deep(does.get("masukan"), i) : JSONObject.NULL).put("ke", does.getString("ke"));
+        if (does.optBoolean("lokasi")) run.put("lokasi", true);
         for (Map.Entry<String, Object> e : next.entrySet()) put(e.getKey(), e.getValue(), i);
         if (more != null) {
             Object l = inside(more.getString("daftar"), i);

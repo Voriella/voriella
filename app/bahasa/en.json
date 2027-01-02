@@ -645,6 +645,11 @@
   "Usulan evolusi, menunggu jawabanmu": "Evolution suggestion, waiting for your answer",
   "Yang berubah: {0}": "What changes: {0}",
   "{0} meninjau sendiri apakah aplikasinya perlu berubah supaya cocok dengan kebiasaanmu. Ia membaca ingatannya dan pesan-pesanmu sejak tinjauan terakhir, memeriksa versi baru, dan mencari cara yang lebih baik di internet.\n\nHasilnya paling banyak satu usulan. Kode baru diubah sesudah kamu setuju, dan hasilnya baru dipakai sesudah kamu memilihnya.\n\nTinjauan memakai kuota layanan AI-mu, dan pesan-pesan itu dikirim ke sana. Percakapan dengan Gemma tidak ikut dikirim.": "{0} reviews on its own whether the app should change to fit your habits. It reads its memory and your messages since the last review, checks for new versions, and looks for better ways on the internet.\n\nThe result is at most one suggestion. Code changes only after you agree, and the result is used only after you choose it.\n\nReviews use your AI service's quota, and those messages are sent there. Conversations with Gemma are not sent.",
-  "{0} punya usulan": "{0} has a suggestion"
+  "{0} punya usulan": "{0} has a suggestion",
+  "Lokasi untuk widget": "Location for widgets",
+  "Izin lokasi belum diberikan. Buka Setelan HP, Aplikasi, {0}, Izin, Lokasi.": "Location permission is missing. Open phone Settings, Apps, {0}, Permissions, Location.",
+  "Lokasi belum didapat. Coba di dekat jendela atau di luar.": "No location yet. Try near a window or outside.",
+  "Widgetnya gagal diperbarui.": "The widget could not be updated.",
+  "Izinkan tombol di widget ini membaca lokasi HP?\n\nSetiap kali kamu mengetuknya, lokasi HP diberikan ke program {0} di ruang kerjaku. Program itu bisa memakai internet. Layanan AI tidak menerimanya.": "Allow a button in this widget to read the phone's location?\n\nEach time you tap it, the location is given to the program {0} in my workspace. That program can use the internet. The AI service does not receive it."
  }
 }

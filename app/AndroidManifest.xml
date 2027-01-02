@@ -8,7 +8,9 @@
     <!-- Jadwal bangunnya bertahan bila HP dinyalakan ulang. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
-    <!-- Hanya selagi aplikasinya di depan: tanpa ACCESS_BACKGROUND_LOCATION. -->
+    <!-- Selagi aplikasinya di depan, atau saat tombol widgetnya diketuk (WidgetLokasi): tanpa ACCESS_BACKGROUND_LOCATION. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Karakternya di atas aplikasi lain (Kawan), bila pengguna mengizinkannya. -->
@@ -89,6 +91,7 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_besar" />
         </receiver>
         <receiver android:name=".Widget$Ketuk" android:exported="false" />
+        <service android:name=".WidgetLokasi" android:exported="false" android:foregroundServiceType="location|shortService" />
         <service android:name=".AsistenJadwal" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <service android:name=".Perbarui" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <receiver android:name=".Perbarui$Kabar" android:exported="false" />

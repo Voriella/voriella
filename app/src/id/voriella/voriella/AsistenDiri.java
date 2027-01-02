@@ -255,6 +255,7 @@ final class AsistenDiri {
             Thread guard = null;
             try {
                 try {
+                    linux.mend();
                     for (Lampiran l : with) if (l.path == null) AsistenDiri.this.bring(l, session);
                 } catch (IOException e) {
                     Log.w("Voriella", "voriella: lampiran", e);

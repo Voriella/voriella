@@ -138,6 +138,8 @@ public final class UjiWidget {
         refused("ketuk mengubah nama yang tidak ada", "[{" + one + "`a`,`ketuk`:{`ubah`:{`x`:1}}}]", "{}", "bukan tempat");
         refused("ikon yang diketuk tanpa nama", "[{`jenis`:`ikon`,`ikon`:`add`,`ukuran`:20,`ketuk`:{`segarkan`:true}}]", "{}", "punya nama");
         refused("alat keluar folder", "[{" + one + "`a`,`ketuk`:{`jalankan`:`../sh`,`ke`:`a`}}]", "{}", "tanpa folder");
+        refused("lokasi tanpa program", "[{" + one + "`a`,`ketuk`:{`segarkan`:true,`lokasi`:true}}]", "{}", "lokasi harus true");
+        refused("lokasi dengan masukan bukan objek", "[{" + one + "`a`,`ketuk`:{`jalankan`:`krl`,`ke`:`a`,`masukan`:3,`lokasi`:true}}]", "{}", "harus objek");
         refused("ulangan berlebihan", "[{`jenis`:`grup`,`ulang`:60,`anak`:[{`jenis`:`grup`,`ulang`:60,`anak`:[{" + one + "`a`}]}]}]", "{}", "terlalu banyak");
         refused("nama data milik sistem", "[{" + one + "`a`}]", "{`waktu`:1}", "tidak boleh");
         refused("kosong", "[]", "{}", "kosong");

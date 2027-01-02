@@ -46,6 +46,7 @@ ketuk pada bentuk atau grup; sasarannya sedikitnya 36 x 36 di dalam daftar.
 - {"ubah": {"hitungan": "=hitungan + 1", "baris.beres": "=!baris.beres", "barang[i].beres": true}} mengubah data, langsung terlihat
 - {"tambah": {"daftar": "barang", "nilai": {"nama": "Baru"}}}, {"hapus": "barang[i]"}
 - {"jalankan": "program", "masukan": {…}, "ke": "nama"}, {"segarkan": true}
+- {"jalankan": "program", "ke": "nama", "lokasi": true}: untuk tombol yang memperbarui isi menurut letak HP. Sekali ketuk, lokasinya dicari dan diberikan ke programmu sebagai MASUKAN.lokasi {lintang, bujur, ketelitian (meter), umur (detik), kecepatan (km/jam), arah}; dua yang terakhir bisa tidak ada. Aplikasi tidak terbuka dan AI tidak dipakai, jadi pakai ini, bukan tanya, untuk tombol perbarui. Hitung di programnya, dan jangan menyimpan koordinatnya. Tidak bisa di segar.
 - {"layar": "nama-layar"} membuka layar buatanmu; {"tanya": "tulisan"} membuka percakapan dengan tulisan itu. Keduanya sendirian.
 Widget tidak bisa menerima ketikan dan geseran. Bila perlu, buat juga layarnya dan buka dari widget. Bagian yang tidak punya ketuk membuka pengaturan widget.
 

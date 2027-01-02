@@ -23,10 +23,24 @@ final class LinuxRun {
      */
     static final String LIMIT = "[ -e /usr/local/bin/docker ] || [ ! -x /usr/bin/docker ] || { printf '#!/bin/sh\\nulimit -v unlimited\\nexec /usr/bin/docker \"$@\"\\n' > /usr/local/bin/docker"
             + " && chmod 755 /usr/local/bin/docker; }; ulimit -S -v 1500000";
+    /** Alamat pencari nama di internet. Paket seperti systemd-resolved menggantinya dengan tautan ke layanan yang tidak ada di ruangnya. */
+    static final String NAMES = "nameserver 1.1.1.1\nnameserver 8.8.8.8\n";
     private static final int KEPT = 200000;
 
     int code;
     String out;
+
+    /** root: folder ruangnya. Tautan tidak diikuti: tujuannya dibaca dari HP, bukan dari ruangnya. */
+    static boolean lost(java.io.File root) {
+        java.nio.file.Path p = new java.io.File(root, "etc/resolv.conf").toPath();
+        if (!java.nio.file.Files.isRegularFile(p, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return true;
+        try {
+            for (String l : java.nio.file.Files.readAllLines(p, StandardCharsets.ISO_8859_1)) if (l.matches("\\s*nameserver\\s+(?!127\\.|::1\\b)\\S.*")) return false;
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
 
     /** As root, for so many seconds at most. `given`: a variable, NAME=value, or null. Only the beginning of a long output is kept. */
     static LinuxRun run(int port, String token, String line, String folder, int seconds, String given, BooleanSupplier alive) throws IOException, InterruptedException {

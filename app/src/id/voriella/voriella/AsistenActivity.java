@@ -323,6 +323,7 @@ public class AsistenActivity extends Dasar {
         Renungan.arm(this);
         if (!small()) evolved();
         Tangan.tidy(this);
+        if (!small()) GantiActivity.revive(this);
         // Tanpa izin ini kabar dari jadwalnya tidak terlihat; baru diminta sesudah ada jadwal.
         if (Build.VERSION.SDK_INT >= 33 && !askedToTell && (AsistenJadwal.any(this) || Renungan.every(this) > 0) && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             askedToTell = true;
@@ -1175,7 +1176,10 @@ public class AsistenActivity extends Dasar {
         sending(true);
         String time = new SimpleDateFormat("EEEE, d MMMM yyyy HH.mm", new Locale("id")).format(new Date());
         Thread t = new Thread(() -> {
-            String wrong = now.ask(sent.isEmpty() ? "(Tanpa tulisan, hanya lampiran.)" : sent, time, AsistenDiri.get(this).notes());
+            String wrong;
+            try (Terjaga busy = new Terjaga()) {
+                wrong = now.ask(sent.isEmpty() ? "(Tanpa tulisan, hanya lampiran.)" : sent, time, AsistenDiri.get(this).notes());
+            }
             main.post(() -> {
                 if (agent == now) end(wrong);
             });

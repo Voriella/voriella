@@ -261,6 +261,8 @@ final class Renungan {
         AsistenOtak brain = AsistenSetelan.brain(c);
         AsistenPercakapan a = agent = room ? self.new Bicara(c, brain, tools, "bangun-" + now, true, new JSONArray(), none) : new AsistenAgen(brain, tools, new JSONArray(), none);
         String tongue = Locale.forLanguageTag(Kata.code()).getDisplayLanguage(new Locale("id"));
-        return a.ask(Usulan.question(habits, v, at, tree.all(), r == null ? null : r.version, r == null ? "" : r.notes, refused(c), room && self.internet(), "bahasa " + tongue), AsistenJadwal.time(now), self.notes());
+        try (Terjaga busy = new Terjaga()) {
+            return a.ask(Usulan.question(habits, v, at, tree.all(), r == null ? null : r.version, r == null ? "" : r.notes, refused(c), room && self.internet(), "bahasa " + tongue), AsistenJadwal.time(now), self.notes());
+        }
     }
 }

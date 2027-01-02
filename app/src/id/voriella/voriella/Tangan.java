@@ -93,9 +93,17 @@ public final class Tangan extends AccessibilityService {
 
     /** Dimunculkan tetapi tidak jadi dinyalakan: disembunyikan lagi. */
     static void tidy(Context c) {
-        if (self != null || c.getPackageManager().getComponentEnabledSetting(me(c)) != PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return;
+        if (self == null && shown(c) && !wanted(c)) there(c, false);
+    }
+
+    private static boolean shown(Context c) {
+        return c.getPackageManager().getComponentEnabledSetting(me(c)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
+    }
+
+    /** Dinyalakan pengguna di Setelan dan belum dimatikan, walau layanannya mungkin sedang tidak hidup. */
+    static boolean wanted(Context c) {
         String all = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        if (all == null || !all.contains(c.getPackageName() + "/")) there(c, false);
+        return shown(c) && all != null && all.contains(c.getPackageName() + "/");
     }
 
     @Override

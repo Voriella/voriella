@@ -20,7 +20,7 @@ public final class UjiUlang {
         return false;
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         for (String k : new String[] {"jawaban", "isi", "alat"}) ok("dikenali di aliran " + k, feed(k, "echo mulai; tail -1 a " + "</dev/stdin ".repeat(400)));
         ok("yang lebih pendek dibiarkan", !feed("isi", "</dev/stdin ".repeat(120)));
         ok("garis dan spasi dibiarkan", !feed("isi", "=".repeat(9000)) && !feed("isi", " ".repeat(9000)) && !feed("isi", "- ".repeat(5000)));
@@ -31,6 +31,18 @@ public final class UjiUlang {
             draw.append("{\"jenis\":\"lingkaran\",\"x\":").append(i * 7 % 160).append(",\"y\":").append(i * 13 % 90).append(",\"r\":3,\"isi\":\"#FFFFFF\"},");
         }
         ok("baris data yang mirip dibiarkan", !feed("isi", rows.toString()) && !feed("alat", draw.toString()));
+        java.nio.file.Path root = java.nio.file.Files.createTempDirectory("ruang"), at = root.resolve("etc/resolv.conf");
+        java.nio.file.Files.createDirectories(at.getParent());
+        ok("internet ruangnya: hilang dikenali", LinuxRun.lost(root.toFile()));
+        java.nio.file.Files.createSymbolicLink(at, java.nio.file.Paths.get("../run/systemd/resolve/stub-resolv.conf"));
+        ok("internet ruangnya: tautan rusak dikenali", LinuxRun.lost(root.toFile()));
+        java.nio.file.Files.delete(at);
+        java.nio.file.Files.write(at, "nameserver 127.0.0.53\n".getBytes());
+        ok("internet ruangnya: layanan di dalam ruang dikenali", LinuxRun.lost(root.toFile()));
+        java.nio.file.Files.write(at, LinuxRun.NAMES.getBytes());
+        ok("internet ruangnya: yang benar dibiarkan", !LinuxRun.lost(root.toFile()));
+        java.nio.file.Files.write(at, "# punyaku\nnameserver 9.9.9.9\n".getBytes());
+        ok("internet ruangnya: pilihan pengguna dibiarkan", !LinuxRun.lost(root.toFile()));
         System.out.println(bad == 0 ? "SEMUA LULUS" : bad + " GAGAL");
         System.exit(bad == 0 ? 0 : 1);
     }
