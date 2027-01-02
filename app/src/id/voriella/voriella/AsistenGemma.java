@@ -68,8 +68,9 @@ final class AsistenGemma implements AsistenPercakapan {
         return new File(dir == null ? new File(c.getFilesDir(), "gemma") : dir, FILE);
     }
 
+    /** Ukurannya saja belum cukup: Android memesan seluruh ruangnya sejak unduhannya dimulai. */
     static boolean have(Context c) {
-        return file(c).length() == SIZE;
+        return file(c).length() == SIZE && fetched(c) < 0;
     }
 
     /** HP dengan memori terlalu kecil akan menutup aplikasi lain, atau modelnya sendiri. */
@@ -122,7 +123,7 @@ final class AsistenGemma implements AsistenPercakapan {
     /** Sidiknya diperiksa sekali, sebelum pertama kali dipakai. */
     private void whole() throws Exception {
         File f = file(c);
-        if (f.length() != SIZE) throw new IOException(Kata.t("Modelnya belum terunduh. Buka Layanan AI, lalu pilih Gemma."));
+        if (!have(c)) throw new IOException(Kata.t("Modelnya belum terunduh. Buka Layanan AI, lalu pilih Gemma."));
         String mark = f.lastModified() + "";
         if (mark.equals(prefs(c).getString("utuh", ""))) return;
         String what = Kata.t("Memeriksa unduhannya");
