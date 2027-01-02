@@ -34,8 +34,27 @@ public final class GantiActivity extends Activity {
         }, 250);
         h.postDelayed(() -> {
             startActivity(new Intent(this, AsistenActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            listens(true);
             finish();
-            h.postDelayed(() -> System.exit(0), 1500);
+            h.postDelayed(() -> {
+                listens(false);
+                System.exit(0);
+            }, 1500);
         }, 700);
+    }
+
+    /**
+     * Layanan asistennya ikut mati, dan bersamanya karakter di tepi layar. Android menghidupkannya lagi sendiri, tetapi makin lama bila sering terjadi:
+     * diminta begini, ia hidup seketika. Permintaannya dicabut sesudahnya, karena yang menjaganya tetap hidup adalah Android.
+     */
+    private void listens(boolean yes) {
+        if (!Panggilan.chosen(this)) return;
+        Intent i = new Intent(this, Panggilan.class);
+        try {
+            if (yes) startService(i);
+            else stopService(i);
+        } catch (RuntimeException e) {
+            android.util.Log.w("Voriella", "voriella: layanan asisten", e);  // Android menghidupkannya nanti
+        }
     }
 }

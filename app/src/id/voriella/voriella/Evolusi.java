@@ -45,7 +45,7 @@ final class Evolusi {
         if (android.os.Build.VERSION.SDK_INT < 30) return;
         Pohon tree = new Pohon(c.getFilesDir());
         l.add(new AsistenAgen.Alat("evolusi_mulai", "Pohon evolusi: mengubah kode aplikasimu sendiri. Pakai bila pengguna meminta kemampuan atau tampilan aplikasi yang tidak bisa dibuat dengan alat lain, "
-                + "atau meminta menggabungkan versi baru ke hasil ubahannya. Panggil ini dulu: ia memberi nomor titik dan langkahnya.",
+                + "atau meminta menggabungkan versi baru ke hasil ubahannya. Bila pengguna belum meminta atau menyetujui perubahan pada aplikasinya, tawarkan dulu dan tunggu jawabannya. Panggil ini dulu: ia memberi nomor titik dan langkahnya.",
                 "cara", "string", "baru: cabang baru dari satu titik. ubah: mengubah titik yang belum punya anak. gabung: menggabungkan versi Voriella yang terpasang ke satu titik.",
                 "titik", "integer", "Nomor titik asalnya. 0: Voriella yang asli, hanya untuk cara baru. Bila pengguna tidak menyebutnya, pakai titik yang sedang dipakai.") {
             @Override
